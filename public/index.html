@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5fa">
+  <meta name="fl-token" content="__FL_TOKEN__">
+  <meta name="fl-base" content="__FL_BASE__">
+  <title>局域网传输中枢 · 局域网极速互传</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b6dfd'/%3E%3Cstop offset='1' stop-color='%236246f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10 18 36h12l-2 18 18-27H34z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="局域网传输中枢">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M18.4 3.5 7.8 17.2h6.1l-1.2 11.3 10.9-15.3h-6.5l1.3-9.7Z" fill="currentColor"/></svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">局域网传输中枢</span>
+            <span class="brand-sub">LAN TRANSFER HUB</span>
+          </span>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="主导航">
+          <button class="tab active" id="tabDevices" data-view="devices" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 20h6M10 14v6"/><rect x="16" y="9" width="5" height="10" rx="1.6" fill="currentColor" stroke="none" opacity=".9"/></svg>
+            <span>设备</span>
+          </button>
+          <button class="tab" id="tabFiles" data-view="files" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h3.5l2 2.2h7.1a2.2 2.2 0 0 1 2.2 2.2v7.4a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2V7.2Z"/></svg>
+            <span>文件</span>
+          </button>
+          <button class="tab" id="tabMessages" data-view="messages" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.8A2.8 2.8 0 0 1 7.3 4h9.4a2.8 2.8 0 0 1 2.8 2.8v6a2.8 2.8 0 0 1-2.8 2.8h-5.4l-4.3 3.4v-3.5a2.8 2.8 0 0 1-2.5-2.8V6.8Z"/><path d="M8.5 8.6h7M8.5 11.8h4.4"/></svg>
+            <span>转发</span>
+            <span class="tab-badge hidden" id="msgTabBadge">0</span>
+          </button>
+        </nav>
+
+        <button class="transfers-btn" id="transfersBtn" aria-label="打开传输列表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 7.5 12 3.5l4 4M12 20v-3M5 14.5h14"/></svg>
+          <span class="transfers-btn-label">传输</span>
+          <span class="badge hidden" id="transferBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ============ 设备页 ============ -->
+      <section class="view active" id="view-devices" role="tabpanel" aria-labelledby="tabDevices">
+        <div class="hero-grid">
+          <section class="card this-device">
+            <div class="eyebrow">本机设备</div>
+            <div class="device-head">
+              <span class="platform-avatar" id="myAvatar" aria-hidden="true"></span>
+              <div class="device-head-text">
+                <h1 id="myName">正在读取设备信息…</h1>
+                <div class="muted" id="myPlatform">—</div>
+              </div>
+              <span class="pill online-pill"><i></i>在线</span>
+            </div>
+
+            <div class="pair-box">
+              <div class="pair-box-head">
+                <span class="pair-label">配对码</span>
+                <span class="pair-hint">对方输入这 6 位数字即可配对</span>
+              </div>
+              <div class="pair-code" id="pairCode" aria-live="polite">— — —</div>
+            </div>
+
+            <div class="info-rows">
+              <div class="info-row">
+                <span class="info-k">局域网地址</span>
+                <div class="address-list" id="myAddresses"><span class="muted">检测中…</span></div>
+              </div>
+              <div class="info-row">
+                <span class="info-k">随机网址</span>
+                <div class="address-list" id="myWebLinks"><span class="muted">生成中…</span></div>
+              </div>
+              <div class="info-row">
+                <span class="info-k">共享目录</span>
+                <div class="save-path-wrap">
+                  <code class="save-path" id="myShareDir">—</code>
+                </div>
+              </div>
+              <div class="info-row">
+                <span class="info-k">保存到</span>
+                <div class="save-path-wrap">
+                  <code class="save-path" id="mySaveDir">—</code>
+                  <button class="text-btn" id="openSaveBtn" type="button">打开</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="this-actions">
+              <button class="btn ghost sm" id="rotateWebBtn" type="button">
+                重新生成随机网址
+              </button>
+              <button class="btn ghost sm" id="shutdownBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M6.4 6.8a8 8 0 1 0 11.2 0"/></svg>
+                停止服务
+              </button>
+              <span class="secure-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.6 2.9 8.2 7 10 4.1-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                配对后才能访问，局域网内直连
+              </span>
+            </div>
+          </section>
+
+          <section class="card guide-card">
+            <div class="eyebrow">三步开始</div>
+            <ol class="steps">
+              <li>
+                <span class="step-num">1</span>
+                <div><strong>连接同一个 Wi‑Fi</strong><p>两台设备接入同一局域网，并分别启动传输中枢；电脑首次启动时，在防火墙弹窗中允许“专用网络”访问。</p></div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div><strong>输入 6 位配对码</strong><p>在任意一端点“配对”，输入另一端屏幕上显示的配对码，一次配对即可双向互访。</p></div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div><strong>浏览下载与转发</strong><p>在“文件”页打开对方设备下载文件；在“转发”页发送文字和图片，全部在局域网内直连。</p></div>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>我的设备</h2>
+              <p class="muted">已配对设备可直接浏览文件、转发文字与图片，无需再次配对</p>
+            </div>
+            <button class="btn ghost sm" id="refreshBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              刷新
+            </button>
+          </div>
+          <div class="device-list" id="pairedList"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>附近设备 <span class="scan-tag"><i></i>自动发现中</span></h2>
+              <p class="muted">同一局域网下会自动出现在这里；搜不到时可以在下方手动填写 IP</p>
+            </div>
+          </div>
+          <div class="device-list" id="nearbyList"></div>
+
+          <div class="card manual-card">
+            <div class="manual-head">
+              <span class="manual-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg>
+              </span>
+              <div>
+                <strong>手动连接</strong>
+                <p class="muted small">在对方设备的“本机设备”卡片中查看 IP 地址和配对码</p>
+              </div>
+            </div>
+            <div class="manual-form">
+              <input class="input" id="manualHost" placeholder="对方 IP，例如 192.168.1.5" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="对方 IP 地址">
+              <input class="input port-input" id="manualPort" placeholder="端口" value="47890" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="端口">
+              <button class="btn primary" id="manualConnectBtn" type="button">配对</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============ 文件页 ============ -->
+      <section class="view" id="view-files" role="tabpanel" aria-labelledby="tabFiles">
+        <div class="card empty-state hidden" id="filesEmpty">
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 120 96" fill="none"><rect x="14" y="20" width="58" height="44" rx="9" fill="#e8edff" stroke="#b9c7ff" stroke-width="2"/><rect x="26" y="30" width="34" height="4" rx="2" fill="#9fb2fb"/><rect x="26" y="40" width="24" height="4" rx="2" fill="#c3cffc"/><rect x="64" y="34" width="30" height="46" rx="8" fill="#fff" stroke="#b9c7ff" stroke-width="2"/><path d="M74 48h10M74 56h10M74 64h6" stroke="#8ea3f8" stroke-width="3" stroke-linecap="round"/><circle cx="86" cy="70" r="17" fill="#3b5bfd"/><path d="M86 61v14m-5-5 5 5 5-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2>还没有配对的设备</h2>
+          <p class="muted">先到“设备”页和电脑或手机配对，然后就能在这里浏览并下载对方的文件。</p>
+          <button class="btn primary" id="goDevicesBtn" type="button">去配对设备</button>
+        </div>
+
+        <div id="filesApp" class="hidden">
+          <div class="file-toolbar card">
+            <span class="toolbar-label">对方的设备</span>
+            <div class="peer-switch" id="peerSwitch"></div>
+          </div>
+
+          <div class="card browser-card">
+            <div class="browser-top">
+              <button class="icon-btn" id="backBtn" type="button" aria-label="返回上级文件夹">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>
+              </button>
+              <nav class="crumbs" id="crumbs" aria-label="当前路径"></nav>
+              <button class="icon-btn" id="reloadBtn" type="button" aria-label="刷新当前文件夹">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              </button>
+            </div>
+
+            <div class="filter-row">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <input id="fileFilter" placeholder="在当前文件夹中搜索…" autocomplete="off" spellcheck="false" aria-label="搜索当前文件夹">
+              </div>
+              <span class="muted small" id="fileCount"></span>
+            </div>
+
+            <div class="file-head" aria-hidden="true">
+              <span>名称</span><span>大小</span><span>修改时间</span><span class="ta-r">操作</span>
+            </div>
+            <div id="fileList" class="file-list" aria-live="polite"></div>
+
+            <div class="browser-foot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.6 2.9 8.2 7 10 4.1-1.8 7-5.4 7-10V6l-7-3Z"/></svg>
+              <span>文件直接保存到本机：<code id="saveDirInline">—</code>，不经过云端服务器</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 转发页（文本 / 图片消息） ============ -->
+      <section class="view" id="view-messages" role="tabpanel" aria-labelledby="tabMessages">
+        <div class="msg-shell">
+          <aside class="thread-pane card">
+            <div class="thread-pane-head">
+              <div>
+                <h2>转发</h2>
+                <p class="muted small">向已配对设备发送文字与图片</p>
+              </div>
+              <button class="icon-btn subtle" id="threadsRefreshBtn" type="button" title="刷新会话" aria-label="刷新会话">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              </button>
+            </div>
+            <div class="thread-list" id="threadList"></div>
+          </aside>
+
+          <section class="chat-pane card">
+            <div class="chat-empty" id="chatEmpty">
+              <div class="chat-empty-art" aria-hidden="true">
+                <svg viewBox="0 0 120 96" fill="none"><rect x="16" y="18" width="56" height="38" rx="12" fill="#e8edff" stroke="#b9c7ff" stroke-width="2"/><path d="M30 32h28M30 42h18" stroke="#9fb2fb" stroke-width="4" stroke-linecap="round"/><path d="M34 56l-4 12 13-12" fill="#e8edff" stroke="#b9c7ff" stroke-width="2" stroke-linejoin="round"/><rect x="64" y="30" width="42" height="48" rx="10" fill="#fff" stroke="#b9c7ff" stroke-width="2"/><rect x="73" y="40" width="24" height="17" rx="4" fill="#dbe4ff"/><path d="M76 52l6-5 4 3 4-4 4 5" stroke="#6c83f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="66" r="8" fill="#3b5bfd"/><path d="M88 66h8M92 62v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <h2>选择一个设备开始转发</h2>
+              <p class="muted">支持发送文字和图片（PNG / JPG / GIF / WebP / BMP，单张不超过 10 MB）。内容只在你和对方设备之间直连传输，不经过云端。</p>
+              <button class="btn primary sm" id="msgGoDevicesBtn" type="button">去配对设备</button>
+            </div>
+
+            <div class="chat-main hidden" id="chatMain">
+              <header class="chat-head">
+                <div class="chat-peer">
+                  <span class="chat-avatar" id="chatPeerAvatar" aria-hidden="true"></span>
+                  <div class="chat-peer-text">
+                    <strong id="chatPeerName">—</strong>
+                    <span class="muted small" id="chatPeerMeta">—</span>
+                  </div>
+                </div>
+                <div class="chat-head-actions">
+                  <span class="chat-presence" id="chatPresence"><i></i><span>在线</span></span>
+                  <button class="icon-btn subtle" id="chatClearBtn" type="button" title="清空这个会话" aria-label="清空会话">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2A1.8 1.8 0 0 0 9.1 21h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7M10 11v6M14 11v6"/></svg>
+                  </button>
+                </div>
+              </header>
+
+              <div class="chat-body" id="chatBody" aria-live="polite"></div>
+
+              <footer class="chat-composer">
+                <div class="composer-attach hidden" id="composerAttach">
+                  <img id="attachThumb" alt="待发送的图片预览">
+                  <div class="attach-info">
+                    <strong id="attachName">—</strong>
+                    <span class="muted small" id="attachMeta">—</span>
+                  </div>
+                  <button class="icon-btn subtle" id="attachRemoveBtn" type="button" aria-label="移除图片" title="移除图片">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </div>
+                <div class="composer-row">
+                  <button class="icon-btn" id="pickImageBtn" type="button" title="选择图片" aria-label="选择图片">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5" width="17.2" height="14" rx="2.8"/><circle cx="8.4" cy="9.6" r="1.5"/><path d="m4.8 16.8 4.3-4.2 3.2 3 2.6-2.4 4.5 4.1"/></svg>
+                  </button>
+                  <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" hidden>
+                  <textarea id="msgInput" class="msg-input" rows="1" maxlength="20000" placeholder="输入文字，或粘贴图片…" aria-label="消息内容"></textarea>
+                  <button class="btn primary" id="sendMsgBtn" type="button">发送</button>
+                </div>
+                <p class="composer-hint muted small">文字与图片通过局域网直连对方设备，不经过云端服务器</p>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="drawer-mask" id="drawerMask"></div>
+    <aside class="drawer" id="transferDrawer" aria-hidden="true" aria-label="传输列表">
+      <div class="drawer-grab" aria-hidden="true"></div>
+      <div class="drawer-head">
+        <div>
+          <h2>传输列表</h2>
+          <p class="muted small" id="transferSummary">暂无任务</p>
+        </div>
+        <button class="icon-btn" id="drawerClose" type="button" aria-label="关闭传输列表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="transfer-list" id="transferList"></div>
+      <div class="drawer-foot">
+        <button class="btn ghost sm" id="clearDoneBtn" type="button">清除已完成</button>
+      </div>
+    </aside>
+
+    <div class="modal-root hidden" id="modalRoot" role="dialog" aria-modal="true"></div>
+    <div class="toast-root" id="toastRoot" aria-live="polite"></div>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
