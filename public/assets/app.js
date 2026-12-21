@@ -96,6 +96,8 @@
     imageLoading: new Set(),
     imageFailed: new Set(),
     threadTimer: null,
+    mobileList: false,
+    theme: 'auto',
   };
 
   // ---------- Helpers ----------
@@ -249,6 +251,7 @@
   }
 
   // ---------- View switching ----------
+  const VIEW_TITLES = { devices: '设备', files: '文件', messages: '转发', info: '信息', settings: '设置' };
   function activateView(view) {
     state.view = view;
     document.querySelectorAll('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${view}`));
@@ -257,6 +260,18 @@
       el.classList.toggle('active', on);
       el.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    const title = VIEW_TITLES[view] || '局域网传输中枢';
+    const titleEl = $('pageTitle');
+    if (titleEl) titleEl.textContent = title;
+    document.title = `${title} · 局域网传输中枢`;
+    const dock = $('dock');
+    if (dock) {
+      const tabs = Array.prototype.slice.call(dock.querySelectorAll('.dock-tab'));
+      const idx = tabs.findIndex((el) => el.classList.contains('active'));
+      dock.style.setProperty('--dock-index', String(idx < 0 ? 0 : idx));
+    }
+    // 信息模块（信息 / 设置）与导航协同：显隐 FAB、收起弹层、刷新列表
+    if (typeof window.__ihOnView === 'function') window.__ihOnView(view);
   }
 
   function switchView(view) {
@@ -750,7 +765,7 @@
     if (!peerId) return;
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span class="spin" style="border-color:rgba(45,71,199,.3);border-top-color:#2d47c7"></span>加入中';
+      btn.innerHTML = '<span class="spin"></span>加入中';
     }
     try {
       await api('/api/pull', { body: { peerId, path: remotePath, name, size: Number(size) || 0 } });
@@ -940,11 +955,17 @@
 
   function applyUnreadBadge() {
     const n = state.unreadTotal || 0;
-    const tab = $('msgTabBadge');
-    if (!tab) return;
-    tab.textContent = n > 99 ? '99+' : String(n);
-    tab.classList.toggle('hidden', n <= 0);
+    const text = n > 99 ? '99+' : String(n);
+    ['msgTabBadge', 'msgRailBadge'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('hidden', n <= 0);
+    });
   }
+
+  // 主题（外观）已统一由信息模块的「设置 → 外观」管理（日间 / 夜间 / 跟随系统 / 日落日出），
+  // 通过 data-theme=light|dark 同时驱动传输中枢与信息模块两套样式。
 
   async function apiBlob(path) {
     let res;
@@ -1055,6 +1076,7 @@
 
   async function openMessagesView() {
     if (!$('threadList')) return;
+    state.mobileList = false;
     await loadThreads(true);
     ensureActiveThread();
     if (!state.activeThreadId) {
@@ -1075,6 +1097,7 @@
     if (!peerId) return;
     if (state.activeThreadId !== peerId) clearPendingImage();
     state.activeThreadId = peerId;
+    state.mobileList = false;
     const t = threadInfo(peerId);
     state.chatPeer = t ? { id: t.peerId, name: t.peerName, platform: t.platform, host: t.host, port: t.port, online: t.online } : state.chatPeer;
     state.chatMessages = [];
@@ -1094,6 +1117,8 @@
     const has = !!peerId;
     $('chatEmpty').classList.toggle('hidden', has);
     $('chatMain').classList.toggle('hidden', !has);
+    const shell = document.querySelector('.msg-shell');
+    if (shell) shell.classList.toggle('show-chat', has && !state.mobileList);
     if (!has) return;
     const peer = state.chatPeer || {};
     const t = threadInfo(peerId) || {};
@@ -1367,6 +1392,10 @@
         return;
       }
     }
+    if (window.LTH && typeof window.LTH.saveImage === 'function') {
+      window.LTH.saveImage(m.image.id, m.image.name || 'image');
+      return;
+    }
     const a = document.createElement('a');
     a.href = url;
     a.download = m.image.name || 'image';
@@ -1452,10 +1481,15 @@
   // ---------- Event bindings ----------
   function bindEvents() {
     // Tabs & navigation
-    $('tabDevices').addEventListener('click', () => switchView('devices'));
-    $('tabFiles').addEventListener('click', () => switchView('files'));
-    $('tabMessages').addEventListener('click', () => switchView('messages'));
+    document.querySelectorAll('.tab[data-view]').forEach((el) => {
+      el.addEventListener('click', () => switchView(el.dataset.view));
+    });
     $('goDevicesBtn').addEventListener('click', () => switchView('devices'));
+    $('chatBackBtn').addEventListener('click', () => {
+      state.mobileList = true;
+      renderChatShell();
+      renderThreadList();
+    });
     $('transfersBtn').addEventListener('click', openDrawer);
     $('drawerClose').addEventListener('click', closeDrawer);
     $('drawerMask').addEventListener('click', closeDrawer);
@@ -1834,4 +1868,19 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  // 安卓壳与信息模块共用：当前视图 / 切换视图
+  window.__lthView = function () { return state.view; };
+  window.__lthGo = function (view) { switchView(view); };
+  // 安卓壳：系统返回键与系统深浅色变化
+  window.__lthBack = function () {
+    if (typeof window.__ihBack === 'function' && window.__ihBack()) return true;
+    if (state.modal) { if (!state.modal.submitting) closeModal(false); return true; }
+    if (state.drawerOpen) { closeDrawer(); return true; }
+    if (state.view !== 'devices') { switchView('devices'); return true; }
+    return false;
+  };
+  window.__lthSystemTheme = function () {
+    if (typeof window.__sysThemeChanged === 'function') window.__sysThemeChanged();
+  };
 })();

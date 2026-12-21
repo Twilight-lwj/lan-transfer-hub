@@ -1,0 +1,4 @@
+WenYuan Round（文源圆体）
+作者：Takushun Wu
+许可：SIL Open Font License 1.1（https://openfontlicense.org）
+来源：信息管理中枢（info-hub）内嵌字体，随应用一并分发。
