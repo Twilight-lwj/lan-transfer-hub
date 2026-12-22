@@ -61,10 +61,8 @@ input, textarea { font: inherit; color: inherit; }
   --lth-elev: none;
   --lth-elev-float: var(--ink-shadow-float);
   --lth-danger-line: rgba(198, 40, 40, .26);
-  --lth-glass-shadow: 0 12px 32px -12px rgba(23, 28, 40, .34), 0 2px 6px rgba(23, 28, 40, .08);
-  --lth-glass-sheen: rgba(255, 255, 255, .50);
-  --lth-glass-pill-sheen: rgba(255, 255, 255, .55);
-  --lth-glass-pill-shadow: 0 2px 8px -2px rgba(63, 73, 173, .30);
+  /* 底部系统手势条/安全区高度：浏览器取 env()，安卓壳由原生注入实际 insets */
+  --lth-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 @media (min-width: 600px) {
   :root { --lth-pad: 14px; --lth-top: 48px; --lth-pt: 6px; --lth-bottom: 30px; }
@@ -75,19 +73,11 @@ input, textarea { font: inherit; color: inherit; }
 [data-theme="dark"] {
   --lth-elev: var(--ink-shadow-key);
   --lth-danger-line: rgba(255, 107, 107, .32);
-  --lth-glass-shadow: 0 14px 36px -12px rgba(0, 0, 0, .72), 0 2px 8px rgba(0, 0, 0, .38);
-  --lth-glass-sheen: rgba(255, 255, 255, .12);
-  --lth-glass-pill-sheen: rgba(255, 255, 255, .16);
-  --lth-glass-pill-shadow: 0 2px 8px -2px rgba(0, 0, 0, .45);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="auto"] {
     --lth-elev: var(--ink-shadow-key);
     --lth-danger-line: rgba(255, 107, 107, .32);
-    --lth-glass-shadow: 0 14px 36px -12px rgba(0, 0, 0, .72), 0 2px 8px rgba(0, 0, 0, .38);
-    --lth-glass-sheen: rgba(255, 255, 255, .12);
-    --lth-glass-pill-sheen: rgba(255, 255, 255, .16);
-    --lth-glass-pill-shadow: 0 2px 8px -2px rgba(0, 0, 0, .45);
   }
 }
 
@@ -162,7 +152,7 @@ input, textarea { font: inherit; color: inherit; }
 /* ---------- 容器 ---------- */
 .container {
   width: 100%;
-  padding: var(--lth-pt) var(--lth-pad) calc(var(--lth-bottom) + env(safe-area-inset-bottom, 0px));
+  padding: var(--lth-pt) var(--lth-pad) calc(var(--lth-bottom) + var(--lth-safe-bottom));
 }
 @media (min-width: 600px) {
   .container { margin-left: var(--ink-rail-w); width: auto; }
@@ -179,7 +169,7 @@ input, textarea { font: inherit; color: inherit; }
   --dock-index: 0;
   position: fixed;
   left: 50%;
-  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(8px + var(--lth-safe-bottom));
   z-index: 40;
   display: flex;
   align-items: center;
@@ -228,62 +218,6 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: 0 0 0 2px var(--ink-dock-solid-bg);
 }
 
-/* ---------- 悬浮 Dock · 玻璃材质（CSS 版，对应 Inkline 03-patterns §1.3） ----------
-   采集栏后内容 → blur + 染色 --ink-dock-glass-bg + 1px 描边 + 顶缘 1px 高光；
-   选中格不画白滑块，改染色层（--ink-dock-glass-pill + --ink-dock-glass-pill-line），
-   选中图标 --ink-dock-glass-icon-active，未选中图标磨砂去色 --ink-icon-secondary。
-   不支持 backdrop-filter 的旧 WebView 自动退回上面的实心胶囊。 */
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .dock {
-    background:
-      linear-gradient(180deg, var(--lth-glass-sheen) 0%, rgba(255, 255, 255, 0) 46%),
-      var(--ink-dock-glass-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(190%);
-    backdrop-filter: blur(20px) saturate(190%);
-    box-shadow:
-      inset 0 1px 0 0 var(--ink-dock-glass-highlight),
-      inset 0 0 0 1px var(--ink-dock-glass-stroke),
-      var(--lth-glass-shadow);
-  }
-  /* 渐变玻璃边缘：顶缘亮、底部收成描边色（液态玻璃的边缘折射观感） */
-  @supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-    .dock::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      padding: 1px;
-      border-radius: inherit;
-      background: linear-gradient(180deg,
-        var(--ink-dock-glass-highlight) 0%,
-        transparent 42%,
-        transparent 62%,
-        var(--ink-dock-glass-stroke) 100%);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-  }
-  .dock-pill {
-    background:
-      linear-gradient(180deg, var(--lth-glass-pill-sheen) 0%, transparent 62%),
-      var(--ink-dock-glass-pill);
-    box-shadow:
-      inset 0 0 0 1px var(--ink-dock-glass-pill-line),
-      var(--lth-glass-pill-shadow);
-  }
-  .dock-tab {
-    color: var(--ink-icon-secondary);
-    transition: color 180ms var(--ink-ease);
-  }
-  .dock-tab.active { color: var(--ink-dock-glass-icon-active); }
-  .dock-tab .badge {
-    box-shadow: 0 0 0 2px var(--ink-dock-glass-bg), 0 1px 3px rgba(0, 0, 0, .20);
-  }
-}
-
 /* ---------- 平板 Rail（≥600dp） ---------- */
 .rail { display: none; }
 @media (min-width: 600px) {
@@ -300,7 +234,7 @@ input, textarea { font: inherit; color: inherit; }
     justify-content: center;
     gap: 8px;
     width: var(--ink-rail-w);
-    padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 8px calc(12px + var(--lth-safe-bottom));
     background: var(--ink-canvas);
   }
   .rail-tab {
@@ -1131,7 +1065,7 @@ input, textarea { font: inherit; color: inherit; }
   flex-direction: column;
   max-height: 92vh;
   max-height: 92dvh;
-  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 16px calc(16px + var(--lth-safe-bottom));
   border-radius: 18px 18px 0 0;
   background: var(--ink-canvas);
   box-shadow: var(--lth-elev-float);
@@ -1331,7 +1265,7 @@ input, textarea { font: inherit; color: inherit; }
     max-width: none;
     border-radius: 18px 18px 0 0;
     border-bottom: 0;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(16px + var(--lth-safe-bottom));
   }
 }
 .modal-icon {
@@ -1432,7 +1366,7 @@ input, textarea { font: inherit; color: inherit; }
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(var(--lth-bottom) + 12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--lth-bottom) + 12px + var(--lth-safe-bottom));
   z-index: 90;
   display: flex;
   flex-direction: column;
@@ -1442,7 +1376,7 @@ input, textarea { font: inherit; color: inherit; }
   pointer-events: none;
 }
 @media (min-width: 600px) {
-  .toast-root { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .toast-root { bottom: calc(16px + var(--lth-safe-bottom)); }
 }
 .toast {
   display: inline-flex;
@@ -1861,7 +1795,7 @@ input, textarea { font: inherit; color: inherit; }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 10px calc(8px + var(--lth-safe-bottom));
   border-top: 1px solid var(--ink-hairline);
 }
 .composer-attach {

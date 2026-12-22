@@ -334,5 +334,5 @@ html[data-theme="dark"] .ih-root .crop-box{background:rgba(91,104,214,.25)}
 }
 
 /* Toast 与底部 Dock 协同：使用 Inkline 反色胶囊 */
-.ih-toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink-inverse-surface);color:var(--ink-inverse-ink);border-radius:var(--ink-r-sm);font-size:var(--ink-fs-caption);font-weight:700;padding:10px 16px;box-shadow:none;z-index:70}
+.ih-toast{bottom:calc(76px + var(--lth-safe-bottom, env(safe-area-inset-bottom, 0px)));background:var(--ink-inverse-surface);color:var(--ink-inverse-ink);border-radius:var(--ink-r-sm);font-size:var(--ink-fs-caption);font-weight:700;padding:10px 16px;box-shadow:none;z-index:70}
 @media (min-width:600px){.ih-toast{bottom:24px}}
