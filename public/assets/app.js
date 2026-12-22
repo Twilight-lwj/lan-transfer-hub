@@ -1849,6 +1849,7 @@
   // ---------- Init ----------
   function init() {
     bindEvents();
+    activateView(state.view);
     renderDevicesSkeleton();
     refreshState();
     loadTransfers(true);
