@@ -14,6 +14,8 @@
 界面采用 Inkline 设计系统（`public/assets/tokens.css`），底部悬浮 Dock / 左侧 Rail 共 5 项：设备 · 文件 · 转发 · 信息 · 设置。
 安卓 App 内界面延伸到屏幕底部：系统手势小横条悬浮在页面之上，滚动内容可从横条下方穿过，悬浮 Dock 与底部留白按实际手势条高度自动避让。
 
+安卓 App 首次启动会弹出授权引导：授予「所有文件访问权限」后共享整个内部存储目录（`/storage/emulated/0`），下载文件保存到公共 `下载/局域网传输中枢`；选择「暂不」则仅共享应用专属「共享」目录，下次启动会再次提醒，也可在系统设置中随时开启。
+
 | 设备页 | 转发页 |
 | --- | --- |
 | ![设备页](docs/screenshots/devices.png) | ![转发页](docs/screenshots/chat.png) |
@@ -129,7 +131,7 @@ start.bat               # Windows
 | "打开保存文件夹" | ✅ 桌面环境可用（Windows / macOS / Linux） |
 | "重新生成随机网址后跳转新链接" | ✅ |
 | 导出内置 Windows 电脑端 / Android APK 卡片 | ➖ 不适用：Web 版无需分发安装包，其它设备用浏览器打开即可 |
-| 浏览整机存储（Android 所有文件访问权限） | ➖ 改为"共享目录"模型，默认只暴露 `--share` 目录；需要时用 `--share /`（Linux/macOS）或 `--share C:\`（Windows）自行放开 |
+| 浏览整机存储（Android 所有文件访问权限） | ✅ 安卓 App 首次启动引导授予「所有文件访问权限」，授权后共享手机内部存储根目录（整机目录）；未授权时退回应用专属「共享」文件夹。桌面端用 `--share /`（Linux/macOS）或 `--share C:\`（Windows）放开整个磁盘 |
 
 ---
 
