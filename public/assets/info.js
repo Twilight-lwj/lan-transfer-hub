@@ -33,7 +33,7 @@ const CHIP_DEFS = [
   {k:"image", label:"图片"}, {k:"parcel", label:"快递"}, {k:"voucher", label:"代金券"}
 ];
 const CHIP_KEYS = CHIP_DEFS.map(c=>c.k);
-let state = { items: [], settings: { themeMode:"system", fontMode:"ink", chips:null, fabX:92, fabY:92, types:[], plats:[], accounts:[] } };
+let state = { items: [], settings: { themeMode:"system", fontMode:"ink", chips:null, types:[], plats:[], accounts:[] } };
 try{
   const raw = localStorage.getItem(LS_KEY);
   if(raw){
@@ -44,11 +44,9 @@ try{
     if(!Array.isArray(state.settings.types)) state.settings.types=[];
     if(!Array.isArray(state.settings.plats)) state.settings.plats=[];
     if(!Array.isArray(state.settings.accounts)) state.settings.accounts=[];
-    if(typeof state.settings.fabX!=="number") state.settings.fabX=92;
-    if(typeof state.settings.fabY!=="number") state.settings.fabY=92;
     if(!FONT_STACKS[state.settings.fontMode]) state.settings.fontMode="builtin";
     if(state.settings.chips!==null && !Array.isArray(state.settings.chips)) state.settings.chips=null;
-    delete state.settings.tags; delete state.settings.fabPos; delete state.settings.fabOffset;
+    delete state.settings.tags; delete state.settings.fabPos; delete state.settings.fabOffset; delete state.settings.fabX; delete state.settings.fabY;
     delete state.settings.maskPhone;
     /* 一次性清掉「出厂预置」的那批类型 / 平台（只清和出厂完全一致、用户没动过的列表） */
     const sameSet = (arr, def) => Array.isArray(arr) && arr.length===def.length && def.every(x=>arr.includes(x));
@@ -144,10 +142,6 @@ function applySettings(){
   ihPlaceFab();
   document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("is-active", b.dataset.mode===state.settings.themeMode));
   applyFont();
-  $("#fabXLabel").textContent = state.settings.fabX;
-  $("#fabYLabel").textContent = state.settings.fabY;
-  $("#fabX").value = state.settings.fabX;
-  $("#fabY").value = state.settings.fabY;
 }
 function refreshSystemTheme(){ if(state.settings.themeMode==="system") applySettings(); }
 try{
@@ -160,29 +154,13 @@ setInterval(()=>{ if(state.settings.themeMode==="sunset") applySettings(); }, 60
 
 /* ================= 合并壳适配：信息/归档 切换、FAB、与传输中枢导航协同 ================= */
 let ihTab = "info";
-let posMode=false;
-function ihArea(){
-  const topEl = document.querySelector("#app > .topbar");
-  const top = topEl ? topEl.getBoundingClientRect().bottom : 0;
-  const h = window.innerHeight || document.documentElement.clientHeight;
-  const w = window.innerWidth || document.documentElement.clientWidth;
-  const rail = !!(window.matchMedia && window.matchMedia("(min-width:600px)").matches);
-  const bottom = rail ? 16 : 84;
-  return { top: top, h: Math.max(140, h - top - bottom), w: w };
-}
 function ihSyncFab(){
   const fab = $("#fab"); if(!fab) return;
   const view = (typeof window.__lthView === "function") ? window.__lthView() : "info";
-  const show = posMode || (view === "info" && ihTab === "info");
+  const show = (view === "info" && ihTab === "info");
   fab.classList.toggle("hide", !show);
 }
-function ihPlaceFab(){
-  const fab = $("#fab"); if(!fab) return;
-  const a = ihArea();
-  fab.style.left = Math.round(a.w * state.settings.fabX / 100) + "px";
-  fab.style.top = Math.round(a.top + a.h * state.settings.fabY / 100) + "px";
-  ihSyncFab();
-}
+function ihPlaceFab(){ ihSyncFab(); }
 function ihShowTab(tab){
   ihTab = (tab === "archive") ? "archive" : "info";
   document.querySelectorAll("#ihTabs [data-ih-tab]").forEach(b=>{
@@ -198,7 +176,6 @@ function ihShowTab(tab){
 }
 function ihCleanup(){
   try{ if($("#editOverlay") && $("#editOverlay").classList.contains("show")) closeEdit(); }catch(_){}
-  try{ if(posMode) exitPos(true); }catch(_){}
   try{ closeTrack(); }catch(_){}
   const lb=$("#lightbox"); if(lb) lb.classList.remove("show");
   document.querySelectorAll(".selbox.open").forEach(b=>b.classList.remove("open"));
@@ -214,13 +191,11 @@ window.__ihBack = function(){
   const lb=$("#lightbox"); if(lb && lb.classList.contains("show")){ lb.classList.remove("show"); return true; }
   if($("#editOverlay") && $("#editOverlay").classList.contains("show")){ closeEdit(); return true; }
   if($("#trackOverlay") && $("#trackOverlay").classList.contains("show")){ closeTrack(); return true; }
-  if(posMode){ exitPos(); return true; }
   const so=document.querySelector(".selbox.open"); if(so){ so.classList.remove("open"); return true; }
   const view=(typeof window.__lthView === "function") ? window.__lthView() : "";
   if(view === "info" && ihTab === "archive"){ ihShowTab("info"); return true; }
   return false;
 };
-window.addEventListener("resize", ()=>{ ihPlaceFab(); });
 (function bindIhTabs(){
   const el = $("#ihTabs"); if(!el) return;
   el.addEventListener("click", e=>{
@@ -360,15 +335,17 @@ function renderChipPick(){
     return `<button type="button" data-chip="${d.k}" class="${active?"on":""}${d.k==="all"?" locked":""}">${d.label}</button>`;
   }).join("");
 }
+function matchSearch(i, q){
+  return (i.title||"").toLowerCase().includes(q) || (i.content||"").toLowerCase().includes(q) ||
+    (i.url||"").toLowerCase().includes(q) || (i.type||"").toLowerCase().includes(q) ||
+    (i.platform||"").toLowerCase().includes(q) || (i.account||"").toLowerCase().includes(q);
+}
 function visibleItems(){
-    let list = state.items.filter(i=>!i.archived);
+  let list = state.items.filter(i=>!i.archived);
   if(filterKind!=="all") list = list.filter(i=>chipOf(i)===filterKind);
   if(searchQ){
     const q = searchQ.toLowerCase();
-    list = list.filter(i=>
-      (i.title||"").toLowerCase().includes(q) || (i.content||"").toLowerCase().includes(q) ||
-      (i.url||"").toLowerCase().includes(q) || (i.type||"").toLowerCase().includes(q) ||
-      (i.platform||"").toLowerCase().includes(q) || (i.account||"").toLowerCase().includes(q));
+    list = list.filter(i=>matchSearch(i,q));
   }
   return list.sort((a,b)=>b.createdAt-a.createdAt);
 }
@@ -380,9 +357,11 @@ function render(){
   const list = visibleItems();
   grid.innerHTML = list.length ? list.map(i=>cardHTML(i,false)).join("")
     : emptyHTML(state.items.length ? "没有符合条件的信息" : "还没有信息，点击下方圆形按钮添加第一条");
-  const al = state.items.filter(i=>i.archived).sort((a,b)=>b.createdAt-a.createdAt);
+  let al = state.items.filter(i=>i.archived);
+  if(searchQ){ const q = searchQ.toLowerCase(); al = al.filter(i=>matchSearch(i,q)); }
+  al.sort((a,b)=>b.createdAt-a.createdAt);
   arc.innerHTML = al.length ? al.map(i=>cardHTML(i,true)).join("")
-    : emptyHTML("归档为空");
+    : emptyHTML(searchQ ? "没有符合条件的归档" : "归档为空");
   $("#countHint").textContent = list.length ? `${list.length} 条` : "";
 }
 document.addEventListener("click", e=>{
@@ -783,7 +762,7 @@ function openEdit(it, dup){
   if(!$("#fTitle").readOnly) $("#fTitle").focus();
 }
 function closeEdit(){ $("#editOverlay").classList.remove("show"); editing=null; dupMode=false; txtOpen=false; applyTxtLock(); }
-$("#fab").addEventListener("click", ()=>{ if(posMode) return; openEdit(null); });
+$("#fab").addEventListener("click", ()=>{ openEdit(null); });
 $("#editClose").addEventListener("click", closeEdit);
 $("#editCancel").addEventListener("click", closeEdit);
 $("#editOverlay").addEventListener("click", e=>{ if(e.target===e.currentTarget) closeEdit(); });
@@ -914,45 +893,6 @@ $("#chipPick").addEventListener("click", e=>{
   state.settings.chips = CHIP_KEYS.filter(x=>x!=="all" && next.includes(x));
   save(); renderChipPick(); ensureChips(); render();
 });
-/* 添加键：拖动定位（信息页可用区域范围） */
-function enterPos(){
-  posMode=true; document.body.classList.add("positioning");
-  if(typeof window.__lthGo === "function") window.__lthGo("info");
-  ihPlaceFab();
-}
-function exitPos(silent){
-  if(!posMode) return;
-  posMode=false; document.body.classList.remove("positioning");
-  ihPlaceFab();
-  save(); if(!silent) toast("位置已保存");
-}
-$("#btnPosition").addEventListener("click", enterPos);
-$("#posOverlay").addEventListener("click", exitPos);
-$("#fabX").addEventListener("input", e=>{
-  state.settings.fabX = +e.target.value; save(); applySettings();
-});
-$("#fabY").addEventListener("input", e=>{
-  state.settings.fabY = +e.target.value; save(); applySettings();
-});
-(function(){
-  const fab=$("#fab"); let drag=false;
-  fab.addEventListener("pointerdown", e=>{
-    if(!posMode) return;
-    drag=true; e.preventDefault();
-    try{ fab.setPointerCapture(e.pointerId); }catch(_){}
-  });
-  fab.addEventListener("pointermove", e=>{
-    if(!drag || !posMode) return;
-    const a=ihArea();
-    state.settings.fabX=Math.round(Math.min(98,Math.max(2, e.clientX/a.w*100)));
-    state.settings.fabY=Math.round(Math.min(98,Math.max(2, (e.clientY-a.top)/a.h*100)));
-    ihPlaceFab();
-    $("#fabXLabel").textContent=state.settings.fabX;
-    $("#fabYLabel").textContent=state.settings.fabY;
-  });
-  fab.addEventListener("pointerup", ()=>{ drag=false; });
-})();
-
 /* 数据管理 */
 $("#btnExport").addEventListener("click", ()=>{
   const json = JSON.stringify(state,null,2);
@@ -993,7 +933,7 @@ function nutCfg(){
     url: $("#nutUrl").value.trim() || "https://dav.jianguoyun.com/dav/",
     user: $("#nutUser").value.trim(),
     pass: $("#nutPass").value,
-    path: $("#nutPath").value.trim() || "信息管理中枢/backup.json"
+    path: $("#nutPath").value.trim() || "局域网传输中枢/信息备份.json"
   };
   save(); return state.settings.nutstore;
 }
@@ -1089,7 +1029,7 @@ $("#btnNutDownload").addEventListener("click", async ()=>{
   $("#nutUrl").value = n.url || "https://dav.jianguoyun.com/dav/";
   $("#nutUser").value = n.user || "";
   $("#nutPass").value = n.pass || "";
-  $("#nutPath").value = n.path || "信息管理中枢/backup.json";
+  $("#nutPath").value = n.path || "局域网传输中枢/信息备份.json";
   ["#nutUrl","#nutUser","#nutPass","#nutPath"].forEach(sel=>{
     $(sel).addEventListener("change", ()=>nutCfg());
   });

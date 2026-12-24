@@ -290,16 +290,14 @@
       <!-- ============ 信息页（合并自 信息管理中枢） ============ -->
       <section class="view" id="view-info" role="tabpanel">
         <div class="ih-root" id="ihRoot">
-          <div class="ih-tabs">
-            <div class="seg" id="ihTabs" role="tablist" aria-label="信息分类">
-              <button type="button" role="tab" data-ih-tab="info" class="is-active" aria-selected="true">信息<span class="badge-count" id="cntInfo">0</span></button>
-              <button type="button" role="tab" data-ih-tab="archive" aria-selected="false">归档<span class="badge-count" id="cntArc">0</span></button>
-            </div>
+          <div class="ih-tabs" id="ihTabs" role="tablist" aria-label="信息分类">
+            <button type="button" role="tab" data-ih-tab="info" class="is-active" aria-selected="true">信息<span class="badge-count" id="cntInfo">0</span></button>
+            <input class="search" id="searchBox" type="text" placeholder="搜索标题、内容…" aria-label="搜索">
+            <button type="button" role="tab" data-ih-tab="archive" aria-selected="false">归档<span class="badge-count" id="cntArc">0</span></button>
           </div>
 
           <section id="ih-info">
             <div class="toolbar">
-              <input class="search" id="searchBox" type="text" placeholder="搜索标题、内容、平台、账号…" aria-label="搜索">
               <div class="chipbar" id="kindChips"></div>
               <span class="count-hint" id="countHint"></span>
             </div>
@@ -314,7 +312,6 @@
           </section>
 
           <button class="fab" id="fab" aria-label="添加信息" title="添加信息">＋</button>
-          <div class="pos-overlay" id="posOverlay"><div class="pos-hint">拖动圆钮到目标位置 · 点击空白处完成</div></div>
 
           <!-- 添加 / 编辑弹层 -->
           <div class="overlay" id="editOverlay">
@@ -564,22 +561,6 @@
           </div>
 
           <div class="set-panel">
-            <h3>添加键位置</h3>
-            <div class="set-row">
-              <div><div class="lab">水平位置</div><div class="desc">信息页范围 · <span id="fabXLabel">92</span>%</div></div>
-              <input type="range" id="fabX" min="2" max="98" step="1" value="92" aria-label="水平位置">
-            </div>
-            <div class="set-row">
-              <div><div class="lab">垂直位置</div><div class="desc">信息页范围 · <span id="fabYLabel">92</span>%</div></div>
-              <input type="range" id="fabY" min="2" max="98" step="1" value="92" aria-label="垂直位置">
-            </div>
-            <div class="set-row" style="border-bottom:0">
-              <div><div class="lab">拖动定位</div><div class="desc">不想拖滑块时，可直接拖动圆钮摆放</div></div>
-              <button class="btn" id="btnPosition">拖动调整</button>
-            </div>
-          </div>
-
-          <div class="set-panel">
             <h3>数据</h3>
             <div class="set-row">
               <div><div class="lab">导出 / 导入</div><div class="desc">信息与设置打包为 JSON 文件（不含传输记录）</div></div>
@@ -613,9 +594,9 @@
                 <div><div class="lab">应用密码</div><div class="desc">坚果云「账户信息 → 安全选项」中生成，仅存本机</div></div>
                 <input class="f nut-in" id="nutPass" type="password" placeholder="应用密码" autocomplete="current-password">
               </div>
-              <div class="set-row nut-row">
-                <div><div class="lab">备份文件</div><div class="desc">保存到该路径下的 JSON 文件</div></div>
-                <input class="f nut-in" id="nutPath" type="text" value="局域网传输中枢/信息备份.json">
+              <div class="set-row nut-row nut-last">
+                <div><div class="lab">备份文件</div><div class="desc">保存到该路径下的 JSON 文件，目录不存在时自动创建</div></div>
+                <input class="f nut-in" id="nutPath" type="text" value="局域网传输中枢/信息备份.json" placeholder="目录/文件名.json">
               </div>
               <div class="nut-actions">
                 <button class="btn" id="btnNutTest">测试</button>
@@ -629,7 +610,7 @@
           <div class="set-panel tight">
             <h3>关于</h3>
             <div class="set-row" style="border-bottom:0">
-              <div><div class="lab">局域网传输中枢 · 1.1.4</div><div class="desc">局域网文件互传、消息转发与信息收藏 · 合并信息管理中枢</div></div>
+              <div><div class="lab">局域网传输中枢 · 1.1.5</div><div class="desc">局域网文件互传、消息转发与信息收藏 · 合并信息管理中枢</div></div>
             </div>
           </div>
         </div>

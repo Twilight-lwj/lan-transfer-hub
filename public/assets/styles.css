@@ -1903,23 +1903,79 @@ input, textarea { font: inherit; color: inherit; }
 /* ==========================================================================
    信息 / 设置（合并自 信息管理中枢）：壳层适配与 Inkline 控件对形
    ========================================================================== */
-.ih-tabs { margin-bottom: 10px; }
-.ih-tabs .seg { margin-bottom: 0; display: inline-flex; }
-.ih-tabs .seg button { height: 32px; padding: 0 14px; font-size: var(--ink-fs-control); }
-
-#view-info .ih-root .toolbar { gap: 8px; margin-bottom: 12px; }
-#view-info .ih-root .search {
-  flex: 1 1 100%;
+/* 信息页顶行：信息 | 搜索 | 归档 同排并列，三控件等高 */
+#view-info .ih-root .ih-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#view-info .ih-root .ih-tabs button[data-ih-tab] {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--ink-r-sm);
+  border: 1px solid var(--ink-btn-line);
+  background: var(--ink-btn-bg);
+  color: var(--ink-text-primary);
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-control);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .14s, border-color .14s, color .14s;
+}
+#view-info .ih-root .ih-tabs button[data-ih-tab].is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--ink-on-primary);
+}
+#view-info .ih-root .ih-tabs .badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ink-primary-soft);
+  color: var(--ink-primary-soft-ink);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#view-info .ih-root .ih-tabs button.is-active .badge-count {
+  background: rgba(255, 255, 255, .25);
+  color: #FFFFFF;
+}
+#view-info .ih-root .ih-tabs .search {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
   max-width: none;
-  height: var(--ink-h-md);
+  height: 34px;
+  margin: 0;
   padding: 0 12px;
   border-radius: var(--ink-r-sm);
   border: 1px solid transparent;
   background: var(--ink-input-bg);
   color: var(--ink-text-primary);
-  font-size: var(--ink-fs-body);
+  font-size: var(--ink-fs-control);
 }
-#view-info .ih-root .search:focus { border-color: var(--ink-primary); background: var(--ink-canvas); }
+#view-info .ih-root .ih-tabs .search::placeholder { color: var(--ink-text-tertiary); }
+#view-info .ih-root .ih-tabs .search:focus {
+  outline: none;
+  border-color: var(--ink-primary);
+  background: var(--ink-canvas);
+  box-shadow: none;
+}
+
+#view-info .ih-root .toolbar { gap: 8px; margin-bottom: 12px; }
 #view-info .ih-root .chip {
   height: 30px;
   padding: 0 12px;
@@ -1944,5 +2000,31 @@ input, textarea { font: inherit; color: inherit; }
   #ihSettings > .set-panel { margin-bottom: 0; }
 }
 
-#view-info .ih-root #ihTabs button { display: inline-flex; align-items: center; gap: 6px; }
-body.positioning .ih-root .pos-hint { top: calc(var(--lth-top) + 6px); }
+/* 添加键：固定底部居中（Dock 上方），不再提供位置调整 */
+#view-info .ih-root .fab {
+  left: 50%;
+  top: auto;
+  bottom: calc(var(--ink-dock-h) + 8px + var(--lth-safe-bottom) + 14px);
+  margin: 0;
+  transform: translateX(-50%);
+}
+#view-info .ih-root .fab:hover { transform: translateX(-50%) scale(1.06); }
+#view-info .ih-root .fab:active { transform: translateX(-50%) scale(.95); }
+@media (min-width: 600px) {
+  #view-info .ih-root .fab {
+    left: calc(50% + var(--ink-rail-w) / 2);
+    bottom: calc(18px + var(--lth-safe-bottom));
+  }
+}
+
+/* 坚果云备份卡片：行间距与分隔线整理（末行下方不再出现横线） */
+#view-settings .ih-root .nut-row {
+  border-bottom: 0;
+  border-top: 1px solid var(--ink-border);
+  padding: 12px 0;
+}
+#view-settings .ih-root .nut-row:first-child { border-top: 0; padding-top: 2px; }
+#view-settings .ih-root .nut-row.nut-last { border-bottom: 0; padding-bottom: 0; }
+#view-settings .ih-root .nut-row .nut-in { margin-top: 8px; }
+#view-settings .ih-root .nut-actions { margin-top: 14px; }
+#view-settings .ih-root #nutHint { margin-top: 10px; }
