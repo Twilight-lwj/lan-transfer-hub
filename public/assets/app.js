@@ -254,6 +254,10 @@
   const VIEW_TITLES = { devices: '设备', files: '文件', messages: '转发', info: '信息', settings: '设置' };
   function activateView(view) {
     state.view = view;
+    if (view !== 'messages') {
+      const ae = document.activeElement;
+      if (ae && ae.id === 'msgInput') { try { ae.blur(); } catch (e) { /* ignore */ } }
+    }
     document.querySelectorAll('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${view}`));
     document.querySelectorAll('.tab').forEach((el) => {
       const on = el.dataset.view === view;
@@ -1090,7 +1094,6 @@
       renderThreadList();
       await loadMessages(false);
     }
-    focusMsgInput();
   }
 
   async function selectThread(peerId) {
@@ -1109,7 +1112,6 @@
     renderChatBody();
     api('/api/messages/read', { body: { peerId } }).then(() => loadThreads(true)).catch(() => {});
     await loadMessages(true);
-    focusMsgInput();
   }
 
   function renderChatShell() {
@@ -1766,7 +1768,7 @@
       if (!btn) return;
       const id = btn.dataset.thread;
       if (!id) return;
-      if (id === state.activeThreadId && state.chatLoadedFor === id) { focusMsgInput(); return; }
+      if (id === state.activeThreadId && state.chatLoadedFor === id) return;
       selectThread(id);
     });
 
