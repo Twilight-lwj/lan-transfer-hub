@@ -36,7 +36,7 @@ start.bat               # Windows
 启动后终端会打印本机访问地址、局域网地址、随机网址、配对码和目录：
 
 ```
-  局域网传输 v2.0.0 已启动
+  局域网传输 v2.0.1 已启动
   设备名称：my-pc
   配对码：026411
   本机访问：http://127.0.0.1:47890/
@@ -68,6 +68,24 @@ start.bat               # Windows
 | `--no-shutdown` | 关闭 | 禁止页面上的"停止服务"接口 |
 
 也可以用环境变量：`LTH_PORT`、`LTH_DISCO_PORT`、`LTH_NAME`、`LTH_SHARE`、`LTH_DOWNLOADS`、`LTH_DATA`、`LTH_CONCURRENCY`、`LTH_NO_DISCOVERY=1`、`LTH_NO_SHUTDOWN=1`。
+
+## 安卓 App（APK）
+
+本仓库已内置完整安卓工程 `android/`（WebView 壳 + 内嵌 nodejs-mobile 本地服务，界面与上方网页版完全一致：Inkline 实体导航栏、「局域网传输」命名、黑底白色闪电图标）。
+
+- **直接安装**：从 GitHub [Releases](../../releases) 下载 `局域网传输-2.0.1.apk`（包名 `com.lwj.lantransfer`，versionCode 21，仅 `arm64-v8a`，minSdk 24 / targetSdk 34）。发布包使用项目正式签名密钥（与私有 `keys` 仓库 `lan-transfer-hub/lth-release.keystore` 一致）签名，覆盖旧版 2.0.0 安装不会丢失数据。
+- **端口避让**：安卓端默认尝试 HTTP 47890 端口；若被旧版 App 或其它进程占用，会自动顺延选择可用端口并把实际端口写入端口文件，WebView 校验为本服务页面后才加载，避免误连旧版悬浮导航栏页面。
+- **自行构建**（需 JDK 17、Android SDK build-tools 34.0.0 / platform android-34、NDK r25c、`nodejs-mobile-cordova@0.4.3` 的 `libnode.so`）：
+
+  ```bash
+  # 密钥请从私有 keys 仓库下载到本机仓库外目录，切勿提交到本公开仓库
+  export LTH_KS=/path/to/lth-release.keystore
+  export LTH_KS_PASS="$(cat /path/to/keystore.pass)"
+  python android/build-apk.py
+  ```
+
+  产物默认输出到 `release/局域网传输-2.0.1.apk`（该目录已被 `.gitignore` 忽略），脚本会自动校验 badging、签名证书指纹（`f407ffb3…`）以及内嵌 Web 文件与仓库源码逐字节一致。
+- **已知限制**：内嵌运行时为 Node 12.19（入口 `android/nodejs/main.js` 已补齐 `crypto.randomInt`）；`libnode.so` 为 4KB 页对齐，Android 15 16KB 页机型可能不兼容。
 
 ### 在手机上运行
 

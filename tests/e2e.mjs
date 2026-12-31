@@ -250,6 +250,10 @@ try {
   const html = await page.text();
   ok(html.includes(B.cfg.localToken) && html.includes('局域网传输'), '首页注入本机会话令牌');
   ok(html.includes("fill='%23000000'") && html.includes('dock-label'), '首页使用黑底图标与 Inkline 实体导航栏');
+  const pkgVer = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  ok(html.includes(`局域网传输 · ${pkgVer}`), `设置页关于版本与 package.json 一致（${pkgVer}）`);
+  const stylesText = await (await raw(B, '/assets/styles.css')).text();
+  ok(stylesText.includes('实体导航栏') && /border-radius:\s*0;/.test(stylesText) && stylesText.includes('--ink-nav-line'), '样式表含实体通栏导航规则');
   eq((await raw(B, '/assets/tokens.css')).status, 200, 'Inkline 设计令牌样式可访问');
   eq((await raw(B, '/assets/info.css')).status, 200, '信息模块样式可访问');
   eq((await raw(B, '/assets/info.js')).status, 200, '信息模块脚本可访问');

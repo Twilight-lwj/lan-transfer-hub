@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">局域网传输</string>
+    <string name="boot_text">正在启动本地服务…</string>
+    <string name="notify_channel">后台运行</string>
+    <string name="notify_title">局域网传输正在运行</string>
+    <string name="notify_running">局域网文件互传服务已就绪</string>
+</resources>

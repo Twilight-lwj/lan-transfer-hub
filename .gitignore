@@ -3,3 +3,11 @@ node_modules/
 .DS_Store
 Thumbs.db
 .lth-data/
+release/
+keys/
+android/keys/
+*.keystore
+*.jks
+*.keystore.pass
+__pycache__/
+*.pyc
