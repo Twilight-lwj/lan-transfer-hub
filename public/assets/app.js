@@ -195,7 +195,7 @@
     try {
       res = await fetch(BASE + path, { method, headers, body, cache: 'no-store' });
     } catch (err) {
-      const e = new Error('无法连接本机服务，请确认局域网传输中枢仍在运行');
+      const e = new Error('无法连接本机服务，请确认局域网传输仍在运行');
       e.code = 'NETWORK';
       throw e;
     }
@@ -250,6 +250,54 @@
     showToast(ok ? `${label}已复制` : '复制失败，请手动选择文本复制', ok ? 'success' : 'error', 1900);
   }
 
+  // ---------- Inkline 实体导航栏：单下划线滑块（实测槽位坐标） ----------
+  function updateNavPill() {
+    const dock = $('dock');
+    if (!dock) return;
+    const item = dock.querySelector('.dock-tab[aria-selected="true"]');
+    if (!item) { dock.setAttribute('data-sel', 'none'); return; }
+    const dr = dock.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const bx = r.left - dr.left - dock.clientLeft + dock.scrollLeft;
+    const by = r.top - dr.top - dock.clientTop + dock.scrollTop;
+    dock.style.setProperty('--dock-pill-w', '18px');
+    dock.style.setProperty('--dock-pill-h', '3px');
+    dock.style.setProperty('--dock-x', `${bx + (r.width - 18) / 2}px`);
+    dock.style.setProperty('--dock-y', `${by + r.height - 5}px`);
+    if (!dock.classList.contains('is-pill-ready')) {
+      // 首次定位前滑块透明；先强制回流再在下一帧淡入，避免从左上角飞入
+      void dock.offsetWidth;
+      requestAnimationFrame(() => dock.classList.add('is-pill-ready'));
+    }
+  }
+
+  function bindNavKeyboard() {
+    const dock = $('dock');
+    if (!dock) return;
+    dock.addEventListener('keydown', (e) => {
+      const key = e.key;
+      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+      const tabs = Array.prototype.slice.call(dock.querySelectorAll('.dock-tab'));
+      if (!tabs.length) return;
+      const current = tabs.indexOf(document.activeElement);
+      let next = current < 0 ? 0 : current;
+      if (key === 'ArrowRight' || key === 'ArrowDown') next = (next + 1) % tabs.length;
+      else if (key === 'ArrowLeft' || key === 'ArrowUp') next = (next - 1 + tabs.length) % tabs.length;
+      else if (key === 'Home') next = 0;
+      else if (key === 'End') next = tabs.length - 1;
+      e.preventDefault();
+      const target = tabs[next];
+      target.focus({ preventScroll: true });
+      if (target.dataset.view !== state.view) switchView(target.dataset.view);
+    });
+  }
+
+  function refreshNavPillLater() {
+    updateNavPill();
+    requestAnimationFrame(updateNavPill);
+  }
+
   // ---------- View switching ----------
   const VIEW_TITLES = { devices: '设备', files: '文件', messages: '转发', info: '信息', settings: '设置' };
   function activateView(view) {
@@ -264,15 +312,19 @@
       el.classList.toggle('active', on);
       el.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    const title = VIEW_TITLES[view] || '局域网传输中枢';
+    const title = VIEW_TITLES[view] || '局域网传输';
     const titleEl = $('pageTitle');
     if (titleEl) titleEl.textContent = title;
-    document.title = `${title} · 局域网传输中枢`;
+    document.title = `${title} · 局域网传输`;
     const dock = $('dock');
     if (dock) {
+      dock.setAttribute('data-sel', view);
       const tabs = Array.prototype.slice.call(dock.querySelectorAll('.dock-tab'));
       const idx = tabs.findIndex((el) => el.classList.contains('active'));
       dock.style.setProperty('--dock-index', String(idx < 0 ? 0 : idx));
+      tabs.forEach((el) => { el.tabIndex = el.classList.contains('active') ? 0 : -1; });
+      updateNavPill();
+      requestAnimationFrame(updateNavPill);
     }
     // 信息模块（信息 / 设置）与导航协同：显隐 FAB、收起弹层、刷新列表
     if (typeof window.__ihOnView === 'function') window.__ihOnView(view);
@@ -320,7 +372,7 @@
     if (!info) return;
     const dev = info.device || {};
     $('myName').textContent = dev.name || '我的设备';
-    $('myPlatform').textContent = platformLabel(dev.platform) + (dev.version ? ` · 传输中枢 ${dev.version}` : '');
+    $('myPlatform').textContent = platformLabel(dev.platform) + (dev.version ? ` · 局域网传输 ${dev.version}` : '');
     const av = $('myAvatar');
     av.className = 'platform-avatar ' + (dev.platform || 'unknown');
     av.innerHTML = platformSvg(dev.platform);
@@ -396,7 +448,7 @@
       $('pairedList').innerHTML = peers.map((p) => deviceCardHtml(p, true)).join('');
     }
     if (!nearby.length) {
-      $('nearbyList').innerHTML = `<div class="empty-inline"><strong>暂未发现附近设备</strong><span>请确认两台设备连接同一局域网且都已启动局域网传输中枢；仍搜不到时可用下方“手动连接”</span></div>`;
+      $('nearbyList').innerHTML = `<div class="empty-inline"><strong>暂未发现附近设备</strong><span>请确认两台设备连接同一局域网且都已启动局域网传输；仍搜不到时可用下方“手动连接”</span></div>`;
     } else {
       $('nearbyList').innerHTML = nearby.map((p) => deviceCardHtml(p, false)).join('');
     }
@@ -430,7 +482,7 @@
       if (err.code === 'SESSION' || err.code === 'FORBIDDEN') {
         if (now - state.lastErrorToastAt > 8000) {
           state.lastErrorToastAt = now;
-          showToast('本地会话已失效，请刷新页面重新打开局域网传输中枢', 'error', 4000);
+          showToast('本地会话已失效，请刷新页面重新打开局域网传输', 'error', 4000);
         }
       } else if (!state.info && now - state.lastErrorToastAt > 6000) {
         state.lastErrorToastAt = now;
@@ -918,8 +970,8 @@
   // ---------- Shutdown (desktop only) ----------
   async function shutdownDesktop() {
     const ok = await showConfirm({
-      title: '停止传输中枢服务？',
-      desc: '停止后其它设备将无法连接这台设备，正在进行的传输会中断。下次使用时需要重新启动局域网传输中枢。',
+      title: '停止局域网传输服务？',
+      desc: '停止后其它设备将无法连接这台设备，正在进行的传输会中断。下次使用时需要重新启动局域网传输。',
       confirmText: '停止服务',
       danger: true,
       icon: 'power',
@@ -933,7 +985,7 @@
     window.clearInterval(state.threadTimer);
     const root = $('modalRoot');
     state.modal = null;
-    root.innerHTML = `<div class="modal-card"><div class="modal-icon">${ICON.check}</div><h3>传输中枢已停止</h3><p>服务已经停止，现在可以关闭这个页面。下次使用请重新启动局域网传输中枢。</p></div>`;
+    root.innerHTML = `<div class="modal-card"><div class="modal-icon">${ICON.check}</div><h3>局域网传输已停止</h3><p>服务已经停止，现在可以关闭这个页面。下次使用请重新启动局域网传输。</p></div>`;
     root.classList.remove('hidden');
     updateBodyLock();
   }
@@ -969,7 +1021,7 @@
   }
 
   // 主题（外观）已统一由信息模块的「设置 → 外观」管理（日间 / 夜间 / 跟随系统 / 日落日出），
-  // 通过 data-theme=light|dark 同时驱动传输中枢与信息模块两套样式。
+  // 通过 data-theme=light|dark 同时驱动主界面与信息模块两套样式。
 
   async function apiBlob(path) {
     let res;
@@ -1851,7 +1903,18 @@
   // ---------- Init ----------
   function init() {
     bindEvents();
+    bindNavKeyboard();
     activateView(state.view);
+    window.addEventListener('resize', refreshNavPillLater);
+    if (window.ResizeObserver) {
+      const dock = $('dock');
+      if (dock) {
+        const ro = new ResizeObserver(refreshNavPillLater);
+        ro.observe(dock);
+        dock.querySelectorAll('.dock-tab').forEach((el) => ro.observe(el));
+      }
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshNavPillLater);
     renderDevicesSkeleton();
     refreshState();
     loadTransfers(true);

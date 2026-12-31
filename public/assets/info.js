@@ -152,7 +152,7 @@ try{
 window.__sysThemeChanged = refreshSystemTheme;
 setInterval(()=>{ if(state.settings.themeMode==="sunset") applySettings(); }, 60000);
 
-/* ================= 合并壳适配：信息/归档 切换、FAB、与传输中枢导航协同 ================= */
+/* ================= 合并壳适配：信息/归档 切换、FAB、与实体导航栏协同 ================= */
 let ihTab = "info";
 function ihSyncFab(){
   const fab = $("#fab"); if(!fab) return;
@@ -897,13 +897,13 @@ $("#chipPick").addEventListener("click", e=>{
 $("#btnExport").addEventListener("click", ()=>{
   const json = JSON.stringify(state,null,2);
   if(window.AndroidShell && typeof AndroidShell.saveText === "function"){
-    AndroidShell.saveText("局域网传输中枢-信息备份.json", json);
+    AndroidShell.saveText("局域网传输-信息备份.json", json);
     toast("请选择保存位置");
     return;
   }
   const blob=new Blob([json],{type:"application/json"});
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob); a.download="局域网传输中枢-信息备份.json"; a.click();
+  a.href=URL.createObjectURL(blob); a.download="局域网传输-信息备份.json"; a.click();
   URL.revokeObjectURL(a.href); toast("已导出");
 });
 $("#btnImport").addEventListener("click", ()=>$("#importFile").click());
@@ -933,7 +933,7 @@ function nutCfg(){
     url: $("#nutUrl").value.trim() || "https://dav.jianguoyun.com/dav/",
     user: $("#nutUser").value.trim(),
     pass: $("#nutPass").value,
-    path: $("#nutPath").value.trim() || "局域网传输中枢/信息备份.json"
+    path: $("#nutPath").value.trim() || "局域网传输/信息备份.json"
   };
   save(); return state.settings.nutstore;
 }
@@ -1029,7 +1029,7 @@ $("#btnNutDownload").addEventListener("click", async ()=>{
   $("#nutUrl").value = n.url || "https://dav.jianguoyun.com/dav/";
   $("#nutUser").value = n.user || "";
   $("#nutPass").value = n.pass || "";
-  $("#nutPath").value = n.path || "局域网传输中枢/信息备份.json";
+  $("#nutPath").value = n.path || "局域网传输/信息备份.json";
   ["#nutUrl","#nutUser","#nutPass","#nutPath"].forEach(sel=>{
     $(sel).addEventListener("change", ()=>nutCfg());
   });

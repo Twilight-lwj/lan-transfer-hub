@@ -15,6 +15,8 @@
   --ink-font-reading:"LXGW WenKai Screen", "Nunito", "sans-serif-rounded", "Noto Sans CJK SC", sans-serif;
   --ink-font-mono:"JetBrains Mono", ui-monospace, "Roboto Mono", "Noto Sans CJK SC", monospace;
   --ink-fw-regular:400;
+  --ink-fw-medium:500;
+  --ink-fw-semibold:600;
   --ink-fw-bold:700;
   /* ---- 字阶（手机档；≥840 由下列媒体查询覆盖为放大档）---- */
   --ink-fs-display-2xl:40px;--ink-lh-display-2xl:47px;
@@ -28,6 +30,7 @@
   --ink-fs-micro:10.5px;--ink-lh-micro:14px;
   --ink-fs-mono:11.5px;--ink-lh-mono:16px;
   --ink-fs-reading:14px;--ink-lh-reading:24px;
+  --ink-fs-nav-label:11px;
   /* ---- 间距（4pt 标尺）---- */
   --ink-s-1:4px;
   --ink-s-1-5:6px;
@@ -148,6 +151,10 @@
   --ink-inverse-ink:#FFFFFF;
   --ink-inverse-accent:#9DB0FF;
   /* Dock 与 Rail */
+  --ink-nav-bg:#FFFFFF;
+  --ink-nav-line:rgba(26,34,49,.10);
+  --ink-nav-off:#5A677C;
+  --ink-nav-on:var(--ink-primary-ink);
   --ink-dock-solid-bg:#DFE3EB;
   --ink-dock-solid-pill:#FFFFFF;
   --ink-dock-solid-icon:#000000;
@@ -227,6 +234,10 @@
   --ink-inverse-ink:#12161D;
   --ink-inverse-accent:#0550AE;
   /* Dock 与 Rail */
+  --ink-nav-bg:#1C1D21;
+  --ink-nav-line:rgba(237,237,237,.08);
+  --ink-nav-off:#A6A6A6;
+  --ink-nav-on:var(--ink-primary-ink);
   --ink-dock-solid-bg:#2E2E2E;
   --ink-dock-solid-pill:#000000;
   --ink-dock-solid-icon:#FFFFFF;
@@ -307,6 +318,10 @@
     --ink-inverse-ink:#12161D;
     --ink-inverse-accent:#0550AE;
     /* Dock 与 Rail */
+    --ink-nav-bg:#1C1D21;
+    --ink-nav-line:rgba(237,237,237,.08);
+    --ink-nav-off:#A6A6A6;
+    --ink-nav-on:var(--ink-primary-ink);
     --ink-dock-solid-bg:#2E2E2E;
     --ink-dock-solid-pill:#000000;
     --ink-dock-solid-icon:#FFFFFF;

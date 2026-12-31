@@ -90,7 +90,7 @@ try {
   // 测试文件
   const bigBuf = crypto.randomBytes(6 * 1024 * 1024);
   const secondBuf = crypto.randomBytes(4 * 1024 * 1024);
-  fs.writeFileSync(path.join(A.share, 'hello.txt'), '你好，局域网传输中枢！\n');
+  fs.writeFileSync(path.join(A.share, 'hello.txt'), '你好，局域网传输！\n');
   fs.writeFileSync(path.join(A.share, 'sub', 'nested.txt'), 'nested-file');
   fs.writeFileSync(path.join(A.share, 'big.bin'), bigBuf);
   fs.writeFileSync(path.join(A.share, 'second.bin'), secondBuf);
@@ -170,7 +170,7 @@ try {
     return t && t.status === 'done' ? t : null;
   }, 8000);
   ok(!!job2, '小文件下载完成');
-  eq(fs.readFileSync(path.join(B.downloads, 'hello.txt'), 'utf8'), '你好，局域网传输中枢！\n', '小文件内容一致');
+  eq(fs.readFileSync(path.join(B.downloads, 'hello.txt'), 'utf8'), '你好，局域网传输！\n', '小文件内容一致');
 
   // 并发 + 排队 + 取消 + 重名自动改名
   const jobs = [];
@@ -248,7 +248,11 @@ try {
   let page = await raw(B, '/');
   eq(page.status, 200, '本机访问首页 200');
   const html = await page.text();
-  ok(html.includes(B.cfg.localToken) && html.includes('局域网传输中枢'), '首页注入本机会话令牌');
+  ok(html.includes(B.cfg.localToken) && html.includes('局域网传输'), '首页注入本机会话令牌');
+  ok(html.includes("fill='%23000000'") && html.includes('dock-label'), '首页使用黑底图标与 Inkline 实体导航栏');
+  eq((await raw(B, '/assets/tokens.css')).status, 200, 'Inkline 设计令牌样式可访问');
+  eq((await raw(B, '/assets/info.css')).status, 200, '信息模块样式可访问');
+  eq((await raw(B, '/assets/info.js')).status, 200, '信息模块脚本可访问');
   const noToken = await api(B, '/api/state', { token: null });
   eq(noToken.status, 403, '无令牌调用 API 返回 403');
   eq(noToken.data && noToken.data.code, 'SESSION', '错误码 SESSION');

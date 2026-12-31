@@ -14,7 +14,16 @@ const U = require('./lib/util');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const ASSETS = {
   'app.js': 'text/javascript; charset=utf-8',
+  'info.js': 'text/javascript; charset=utf-8',
+  'tokens.css': 'text/css; charset=utf-8',
   'styles.css': 'text/css; charset=utf-8',
+  'info.css': 'text/css; charset=utf-8',
+  'fonts/outfit/Outfit-Regular.ttf': 'font/ttf',
+  'fonts/outfit/Outfit-Bold.ttf': 'font/ttf',
+  'fonts/nunito/Nunito-Regular.ttf': 'font/ttf',
+  'fonts/nunito/Nunito-Bold.ttf': 'font/ttf',
+  'fonts/wenyuan/WenYuanRound.woff2': 'font/woff2',
+  'fonts/maple/MapleMono.woff2': 'font/woff2',
 };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 
@@ -178,7 +187,7 @@ function createApp(options) {
     // 2) 本机入口 /
     if (pathname === '/' || pathname === '/index.html') {
       if (!isLocal) {
-        return U.sendText(res, 403, '局域网传输中枢正在此设备上运行。请在已配对设备或同一局域网的浏览器中打开本设备的随机网址。', 'text/plain; charset=utf-8', U.securityHeaders());
+        return U.sendText(res, 403, '局域网传输正在此设备上运行。请在已配对设备或同一局域网的浏览器中打开本设备的随机网址。', 'text/plain; charset=utf-8', U.securityHeaders());
       }
       if (!isGetLike) return U.sendError(res, 405, '', 'method not allowed');
       return serveIndex(res, cfg.localToken, '', req.method === 'HEAD');
@@ -262,7 +271,7 @@ async function main() {
   }
   const state = app.hub.stateResponse();
   console.log('');
-  console.log(`  局域网传输中枢 v${APP_VERSION} 已启动`);
+  console.log(`  局域网传输 v${APP_VERSION} 已启动`);
   console.log(`  设备名称：${app.cfg.deviceName}`);
   console.log(`  配对码：${app.cfg.pairingCode}`);
   console.log(`  本机访问：http://127.0.0.1:${app.cfg.port}/`);
