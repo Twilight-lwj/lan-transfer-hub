@@ -11,29 +11,13 @@ const BUILTIN_TYPES = ["快递","代金券"];
 /* 自带平台：首次加载补齐一次，之后可自行删除 */
 const BUILTIN_PLATS = ["淘宝","京东","抖音","美团","淘宝闪购"];
 
-/* 字体栈：system = 系统字体 / builtin = 内置（WenYuan 圆体 + Maple Mono）/ ink = 墨账（Nunito + 圆体） */
-const FONT_STACKS = {
-  system:{
-    font:'system-ui,-apple-system,"Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif',
-    mono:'ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono",monospace'
-  },
-  builtin:{
-    font:'"Maple Mono","WenYuan Round","Yuanti SC","YouYuan","幼圆","Hiragino Sans GB","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Microsoft YaHei",sans-serif',
-    mono:'"Maple Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
-  },
-  ink:{
-    font:'"Nunito","WenYuan Round","Yuanti SC","YouYuan","幼圆","Hiragino Sans GB","PingFang SC","Microsoft YaHei",sans-serif',
-    mono:'"Nunito","Maple Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
-  }
-};
-const FONT_LABELS = { system:"系统字体", builtin:"内置字体", ink:"墨账字体" };
 /* 信息页筛选项：all 固定显示，其余可在设置里开关 */
 const CHIP_DEFS = [
   {k:"all", label:"全部"}, {k:"text", label:"文本"}, {k:"link", label:"链接"},
   {k:"image", label:"图片"}, {k:"parcel", label:"快递"}, {k:"voucher", label:"代金券"}
 ];
 const CHIP_KEYS = CHIP_DEFS.map(c=>c.k);
-let state = { items: [], settings: { themeMode:"system", fontMode:"ink", chips:null, types:[], plats:[], accounts:[] } };
+let state = { items: [], settings: { themeMode:"system", chips:null, types:[], plats:[], accounts:[] } };
 try{
   const raw = localStorage.getItem(LS_KEY);
   if(raw){
@@ -44,7 +28,7 @@ try{
     if(!Array.isArray(state.settings.types)) state.settings.types=[];
     if(!Array.isArray(state.settings.plats)) state.settings.plats=[];
     if(!Array.isArray(state.settings.accounts)) state.settings.accounts=[];
-    if(!FONT_STACKS[state.settings.fontMode]) state.settings.fontMode="builtin";
+    delete state.settings.fontMode;
     if(state.settings.chips!==null && !Array.isArray(state.settings.chips)) state.settings.chips=null;
     delete state.settings.tags; delete state.settings.fabPos; delete state.settings.fabOffset; delete state.settings.fabX; delete state.settings.fabY;
     delete state.settings.maskPhone;
@@ -124,24 +108,12 @@ function syncSystemChrome(dark){
   if(!m){ m=document.createElement("meta"); m.setAttribute("name","theme-color"); document.head.appendChild(m); }
   m.setAttribute("content", dark ? "#000000" : "#ffffff");
 }
-/* 应用字体：三档字体栈（系统 / 内置 / 墨账） */
-function applyFont(){
-  const mode = FONT_STACKS[state.settings.fontMode] ? state.settings.fontMode : "builtin";
-  const st = FONT_STACKS[mode];
-  const root = document.documentElement;
-  root.style.setProperty("--font", st.font);
-  root.style.setProperty("--mono", st.mono);
-  root.style.setProperty("--ink-font-interface", st.font);
-  root.setAttribute("data-font", mode);
-  document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("is-active", b.dataset.font===mode));
-}
 function applySettings(){
   const dark = resolveDark();
   document.documentElement.setAttribute("data-theme", dark?"dark":"light");
   syncSystemChrome(dark);
   ihPlaceFab();
   document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("is-active", b.dataset.mode===state.settings.themeMode));
-  applyFont();
 }
 function refreshSystemTheme(){ if(state.settings.themeMode==="system") applySettings(); }
 try{
@@ -878,11 +850,6 @@ $("#editSave").addEventListener("click", ()=>{
 $("#themeSeg").addEventListener("click", e=>{
   const b=e.target.closest("button"); if(!b) return;
   state.settings.themeMode=b.dataset.mode; save(); applySettings();
-});
-$("#fontSeg").addEventListener("click", e=>{
-  const b=e.target.closest("button"); if(!b) return;
-  if(!FONT_STACKS[b.dataset.font]) return;
-  state.settings.fontMode=b.dataset.font; save(); applyFont();
 });
 $("#chipPick").addEventListener("click", e=>{
   const b=e.target.closest("[data-chip]"); if(!b) return;

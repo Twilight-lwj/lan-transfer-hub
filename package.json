@@ -1,7 +1,7 @@
 {
   "name": "lan-transfer-hub",
   "displayName": "局域网传输",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "局域网传输：同网段设备自动发现、6 位配对码配对、文件浏览与断点续传下载、文本与图片转发。复刻 FlashLink 并增强。",
   "main": "server.js",

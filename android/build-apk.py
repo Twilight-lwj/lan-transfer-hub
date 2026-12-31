@@ -29,8 +29,8 @@ WS = REPO
 
 PACKAGE = "com.lwj.lantransfer"
 LABEL = "局域网传输"
-VERSION_NAME = "2.0.1"
-VERSION_CODE = 21
+VERSION_NAME = "2.0.2"
+VERSION_CODE = 22
 MIN_SDK = 24
 TARGET_SDK = 34
 ABI = "arm64-v8a"
@@ -121,9 +121,17 @@ def stage_assets(build):
     copy_tree(REPO / "lib", proj / "lib")
     copy_tree(REPO / "public", proj / "public")
     shutil.copyfile(HERE / "nodejs" / "main.js", proj / "main.js")
-    count = sum(1 for p in proj.rglob("*") if p.is_file())
-    size = sum(p.stat().st_size for p in proj.rglob("*") if p.is_file())
-    print("[1/8] 内嵌 Node 工程 %d 个文件 / %.2f MB" % (count, size / 1048576))
+    files = sorted(p for p in proj.rglob("*") if p.is_file())
+    rel_paths = [p.relative_to(proj).as_posix() for p in files]
+    bad_fonts = [rel for rel in rel_paths if rel.lower().endswith((".ttf", ".otf", ".woff", ".woff2"))]
+    if bad_fonts:
+        raise SystemExit("不应再打包字体文件（Inkline 系统字族方案）：%s" % bad_fonts[:3])
+    # 精确文件清单：安卓端按此清单逐文件 am.open 释放，避免 AssetManager.list() 文件/目录误判
+    (assets / "nodejs-project-manifest.txt").write_text(
+        "".join(rel + "\n" for rel in rel_paths), encoding="utf-8")
+    count = len(files)
+    size = sum(p.stat().st_size for p in files)
+    print("[1/8] 内嵌 Node 工程 %d 个文件 / %.2f MB（清单已生成）" % (count, size / 1048576))
     return assets
 
 
@@ -258,17 +266,24 @@ def main():
                          "lib/%s/libnodejs-mobile-cordova-native-lib.so" % ABI,
                          "assets/nodejs-project/main.js",
                          "assets/nodejs-project/server.js",
+                         "assets/nodejs-project/lib/config.js",
+                         "assets/nodejs-project-manifest.txt",
                          "assets/nodejs-project/public/index.html"):
                 if must not in names:
                     raise SystemExit("APK 缺少 %s" % must)
-            if z.read("assets/nodejs-project/public/index.html") != (REPO / "public" / "index.html").read_bytes():
-                raise SystemExit("内嵌页面与仓库源码不一致")
-            if z.read("assets/nodejs-project/server.js") != (REPO / "server.js").read_bytes():
-                raise SystemExit("内嵌 server.js 与仓库源码不一致")
-            if z.read("assets/nodejs-project/public/assets/styles.css") != (REPO / "public" / "assets" / "styles.css").read_bytes():
-                raise SystemExit("内嵌 styles.css 与仓库源码不一致")
-            if z.read("assets/nodejs-project/main.js") != (HERE / "nodejs" / "main.js").read_bytes():
-                raise SystemExit("内嵌安卓入口 main.js 与源码不一致")
+            # 清单与 APK 内嵌工程文件集合严格一一对应，且每个文件与暂存源码逐字节一致
+            mf = [l for l in z.read("assets/nodejs-project-manifest.txt").decode("utf-8").splitlines() if l.strip()]
+            if len(mf) != len(set(mf)):
+                raise SystemExit("内嵌工程清单存在重复路径")
+            zip_proj = {n[len("assets/nodejs-project/"):] for n in names
+                        if n.startswith("assets/nodejs-project/") and not n.endswith("/")}
+            if zip_proj != set(mf):
+                raise SystemExit("APK 内嵌文件与清单不一致：多出 %s / 缺少 %s" %
+                                 (sorted(zip_proj - set(mf))[:3], sorted(set(mf) - zip_proj)[:3]))
+            for rel in mf:
+                if z.read("assets/nodejs-project/" + rel) != (assets / "nodejs-project" / rel).read_bytes():
+                    raise SystemExit("内嵌文件与源码不一致：" + rel)
+            print("内嵌工程逐字节校验通过（共 %d 个文件，清单一致）" % len(mf))
 
         print("\n产物：%s" % OUT)
         print("大小：%.2f MB ｜ SHA256 %s" % (OUT.stat().st_size / 1048576,

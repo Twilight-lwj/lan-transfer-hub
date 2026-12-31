@@ -18,12 +18,6 @@ const ASSETS = {
   'tokens.css': 'text/css; charset=utf-8',
   'styles.css': 'text/css; charset=utf-8',
   'info.css': 'text/css; charset=utf-8',
-  'fonts/outfit/Outfit-Regular.ttf': 'font/ttf',
-  'fonts/outfit/Outfit-Bold.ttf': 'font/ttf',
-  'fonts/nunito/Nunito-Regular.ttf': 'font/ttf',
-  'fonts/nunito/Nunito-Bold.ttf': 'font/ttf',
-  'fonts/wenyuan/WenYuanRound.woff2': 'font/woff2',
-  'fonts/maple/MapleMono.woff2': 'font/woff2',
 };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 

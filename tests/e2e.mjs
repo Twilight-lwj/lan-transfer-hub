@@ -256,7 +256,12 @@ try {
   ok(stylesText.includes('实体导航栏') && /border-radius:\s*0;/.test(stylesText) && stylesText.includes('--ink-nav-line'), '样式表含实体通栏导航规则');
   eq((await raw(B, '/assets/tokens.css')).status, 200, 'Inkline 设计令牌样式可访问');
   eq((await raw(B, '/assets/info.css')).status, 200, '信息模块样式可访问');
-  eq((await raw(B, '/assets/info.js')).status, 200, '信息模块脚本可访问');
+  const tokensText = await (await raw(B, '/assets/tokens.css')).text();
+  const infoCssText = await (await raw(B, '/assets/info.css')).text();
+  const infoJsText = await (await raw(B, '/assets/info.js')).text();
+  ok(tokensText.includes('"Helvetica Neue", Roboto, "PingFang SC", "Noto Sans CJK SC"') && tokensText.includes('--ink-font-scale:1') && !tokensText.includes('@font-face') && !tokensText.includes('Nunito') && !tokensText.includes('Outfit'), '字体令牌采用 Inkline 系统字族方案且无自托管字体');
+  ok(!infoCssText.includes('@font-face') && !infoJsText.includes('FONT_STACKS') && !html.includes('fontSeg'), '旧字体切换器与内置字体已移除');
+  eq((await raw(B, '/assets/fonts/nunito/Nunito-Regular.ttf')).status, 404, '旧内置字体文件不再提供');
   const noToken = await api(B, '/api/state', { token: null });
   eq(noToken.status, 403, '无令牌调用 API 返回 403');
   eq(noToken.data && noToken.data.code, 'SESSION', '错误码 SESSION');

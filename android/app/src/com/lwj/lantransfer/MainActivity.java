@@ -43,10 +43,12 @@ import android.widget.Toast;
 
 import com.janeasystems.cdvnodejsmobile.NodeJS;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -602,6 +604,8 @@ public class MainActivity extends Activity {
 
   /* ---------------- 内嵌 Node 工程释放 ---------------- */
 
+  private static final String PROJECT_FORMAT = "m1";
+
   private File syncProject() throws IOException {
     File dir = new File(getFilesDir(), "www/nodejs-project");
     SharedPreferences sp = getSharedPreferences("lth", MODE_PRIVATE);
@@ -610,37 +614,93 @@ public class MainActivity extends Activity {
       ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
     } catch (Exception ignored) {
     }
-    String want = String.valueOf(ver);
-    if (want.equals(sp.getString("project_ver", "")) && new File(dir, "main.js").isFile()) return dir;
-    deleteRecursive(dir);
-    if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建工程目录");
-    copyAssets("nodejs-project", dir);
-    sp.edit().putString("project_ver", want).apply();
-    return dir;
+    String want = ver + ":" + PROJECT_FORMAT;
+    if (want.equals(sp.getString("project_ver", ""))
+        && new File(dir, "main.js").isFile()
+        && new File(dir, "lib/config.js").isFile()) {
+      return dir;
+    }
+    try {
+      deleteRecursive(dir);
+      if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建工程目录");
+      extractProjectByManifest(dir);
+      sp.edit().putString("project_ver", want).apply();
+      return dir;
+    } catch (IOException e) {
+      // 释放失败时清除版本标记并清理残缺目录，避免下次启动误判已同步
+      sp.edit().remove("project_ver").apply();
+      deleteRecursive(dir);
+      throw e;
+    }
   }
 
-  private void copyAssets(String path, File to) throws IOException {
+  /**
+   * 按打包生成的文件清单逐个释放内嵌 Node 工程。
+   * 不使用 AssetManager.list()：部分机型/打包方式下对文件路径调用 list() 会返回该文件自身，
+   * 旧递归写法会把 lib/config.js 当成目录，释放成 lib/config.js/config.js 导致 require 失败（ENOENT）。
+   */
+  private void extractProjectByManifest(File to) throws IOException {
     AssetManager am = getAssets();
-    String[] list = am.list(path);
-    if (list == null || list.length == 0) {
-      String name = new File(path).getName();
-      InputStream in = am.open(path);
-      try {
-        OutputStream out = new FileOutputStream(new File(to, name));
-        try {
-          byte[] buf = new byte[16384];
-          int n;
-          while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-        } finally {
-          out.close();
+    int count = 0;
+    InputStream min = am.open("nodejs-project-manifest.txt");
+    BufferedReader br = new BufferedReader(new InputStreamReader(min, "UTF-8"));
+    try {
+      String line;
+      while ((line = br.readLine()) != null) {
+        String rel = line.trim();
+        if (rel.length() == 0) continue;
+        // 防路径穿越：仅允许安全的相对路径段
+        if (rel.startsWith("/") || rel.contains("..") || rel.indexOf('\\') >= 0) {
+          throw new IOException("非法的工程文件路径：" + rel);
         }
-      } finally {
-        in.close();
+        File target = new File(to, rel);
+        File parent = target.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+          throw new IOException("无法创建目录 " + parent.getAbsolutePath());
+        }
+        File tmp = new File(parent, rel.substring(rel.lastIndexOf('/') + 1) + ".tmp");
+        InputStream in = am.open("nodejs-project/" + rel);
+        try {
+          OutputStream out = new FileOutputStream(tmp);
+          try {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+          } finally {
+            out.close();
+          }
+        } finally {
+          in.close();
+        }
+        if (target.exists() && !target.delete()) throw new IOException("无法替换文件 " + target.getAbsolutePath());
+        if (!tmp.renameTo(target)) {
+          // 部分文件系统 rename 跨目录/目标存在时失败，回退直接复制
+          InputStream rin = new java.io.FileInputStream(tmp);
+          try {
+            OutputStream rout = new FileOutputStream(target);
+            try {
+              byte[] buf = new byte[16384];
+              int n;
+              while ((n = rin.read(buf)) > 0) rout.write(buf, 0, n);
+            } finally {
+              rout.close();
+            }
+          } finally {
+            rin.close();
+          }
+          tmp.delete();
+        }
+        if (!target.isFile()) throw new IOException("释放文件失败：" + target.getAbsolutePath());
+        count++;
       }
-      return;
+    } finally {
+      try { br.close(); } catch (IOException ignored) { }
+      try { min.close(); } catch (IOException ignored) { }
     }
-    if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建目录 " + to);
-    for (String name : list) copyAssets(path + "/" + name, new File(to, name));
+    if (count < 3 || !new File(to, "lib/config.js").isFile() || !new File(to, "main.js").isFile()) {
+      throw new IOException("内嵌工程清单不完整（仅释放 " + count + " 个文件）");
+    }
   }
 
   private static void deleteRecursive(File f) {

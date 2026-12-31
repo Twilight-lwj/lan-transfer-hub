@@ -3,8 +3,6 @@
   /* 结构变量（来自信息管理中枢）*/
   --r-panel:18px;--r-card:14px;--r-sm:10px;--r-btn:10px;--r-tool:8px;
   --sat:0px;--sab:0px;
-  --font:var(--ink-font-interface);
-  --mono:var(--ink-font-mono);
   /* 颜色全部别名到 Inkline 令牌，随 data-theme 自动切换明暗 */
   --bg:var(--ink-canvas);
   --card:var(--ink-surface);
@@ -24,12 +22,10 @@
   --btn-bg:var(--ink-btn-bg);--btn-ink:var(--ink-text-primary);--btn-edge:var(--ink-btn-line);
   --shadow:var(--ink-shadow-key);
 }
-@font-face{font-family:"WenYuan Round";font-style:normal;font-weight:400 800;font-display:swap;src:url("fonts/wenyuan/WenYuanRound.woff2") format("woff2");unicode-range:U+2000-206F,U+20A0-20BF,U+2100-214F,U+2190-21FF,U+2E80-2EFF,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF00-FFEF;}
-@font-face{font-family:"Maple Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("fonts/maple/MapleMono.woff2") format("woff2");unicode-range:U+0020-00FF;}
 .ih-root *{box-sizing:border-box}
 html .ih-root,.ih-root{scrollbar-width:none;-ms-overflow-style:none}
 html .ih-root::-webkit-scrollbar,body .ih-root::-webkit-scrollbar{width:0;height:0;display:none}
-.ih-root{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font); -webkit-font-smoothing:antialiased; line-height:1.6;-webkit-font-smoothing:antialiased; transition:background .28s ease,color .28s ease; font-variant-numeric:tabular-nums;}
+.ih-root{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ink-font-interface); -webkit-font-smoothing:antialiased; line-height:1.6;-webkit-font-smoothing:antialiased; transition:background .28s ease,color .28s ease; font-variant-numeric:tabular-nums;}
 .ih-root button{font-family:inherit}
 .ih-root :focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
 .ih-root .topbar{position:sticky;top:0;z-index:50; display:flex;align-items:center;justify-content:space-between;gap:16px; padding:calc(14px + var(--sat,0px)) 22px 14px;background:var(--bg); transition:background .28s ease;}
@@ -67,7 +63,7 @@ html[data-theme="dark"] .ih-root .item:hover{box-shadow:0 4px 14px rgba(0,0,0,.5
 .ih-root .kind-link .kind-ico{background:var(--amber-soft);color:var(--amber)}
 .ih-root .kind-image .kind-ico{background:var(--green-soft);color:var(--green)}
 .ih-root .item-body{font-size:.78rem;color:var(--ink2);word-break:break-all; display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ih-root .item-url{font-size:.72rem;color:var(--accent);font-family:var(--font);word-break:break-all; display:flex;align-items:center;gap:6px}
+.ih-root .item-url{font-size:.72rem;color:var(--accent);font-family:var(--ink-font-interface);word-break:break-all; display:flex;align-items:center;gap:6px}
 .ih-root .item-url .go{flex:0 0 auto;font-size:.62rem;background:var(--accent-soft);border:1px solid var(--accent-line); color:var(--accent);border-radius:var(--r-tool);padding:1px 7px;font-weight:700}
 .ih-root .item-img{width:100%;border-radius:var(--r-sm);border:1px solid var(--edge);display:block;cursor:zoom-in;object-fit:cover;aspect-ratio:16/10;background:var(--surface-3)}
 .ih-root .img-strip{display:flex;gap:6px;overflow:hidden}
@@ -79,7 +75,7 @@ html[data-theme="dark"] .ih-root .item:hover{box-shadow:0 4px 14px rgba(0,0,0,.5
 .ih-root .badge{font-size:.62rem;font-weight:700;padding:1px 8px;border-radius:var(--r-btn); background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
 .ih-root .badge.type{background:var(--amber-soft);color:var(--amber);border-color:transparent}
 .ih-root .badge.plain{background:var(--surface-2);color:var(--ink2);border-color:transparent}
-.ih-root .badge.acct{font-family:var(--font);letter-spacing:.3px;font-weight:700}
+.ih-root .badge.acct{font-family:var(--ink-font-interface);letter-spacing:.3px;font-weight:700}
 .ih-root .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:1px}
 .ih-root .time{font-size:.64rem;color:var(--ink3)}
 .ih-root .acts{display:flex;gap:4px;opacity:0;transition:opacity .15s}
@@ -105,9 +101,9 @@ html[data-theme="dark"] .ih-root .item:hover{box-shadow:0 4px 14px rgba(0,0,0,.5
 .ih-root .parcel-kv .cell.tel .v{overflow:visible;text-overflow:clip;white-space:nowrap}
 .ih-root .parcel-addr{font-size:.76rem;line-height:1.5}
 .ih-root .parcel-addr .v{color:var(--ink);font-weight:600;word-break:break-all; display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.ih-root .item.voucher .v-amt{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:baseline;gap:1px; font-family:var(--font);font-size:1.02rem;font-weight:800;letter-spacing:-.3px; color:var(--ink);line-height:1.1;}
+.ih-root .item.voucher .v-amt{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:baseline;gap:1px; font-family:var(--ink-font-interface);font-size:1.02rem;font-weight:800;letter-spacing:-.3px; color:var(--ink);line-height:1.1;}
 .ih-root .item.voucher .v-amt i{font-style:normal;font-size:.62rem;font-weight:700;color:var(--ink3)}
-.ih-root .pill{flex:0 0 auto;display:inline-flex;align-items:center;max-width:100%; font-family:var(--font);font-size:.7rem;font-weight:600;line-height:1.65; font-variant-numeric:tabular-nums;letter-spacing:0; background:var(--surface-3);color:var(--ink);border:1px solid transparent; border-radius:8px;padding:1px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ih-root .pill{flex:0 0 auto;display:inline-flex;align-items:center;max-width:100%; font-family:var(--ink-font-interface);font-size:.7rem;font-weight:600;line-height:1.65; font-variant-numeric:tabular-nums;letter-spacing:0; background:var(--surface-3);color:var(--ink);border:1px solid transparent; border-radius:8px;padding:1px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ih-root .parcel-head .pill{margin-left:auto}
 .ih-root button.pill{cursor:pointer;transition:border-color .14s,color .14s}
 .ih-root button.pill:hover{border-color:var(--accent);color:var(--accent)}
@@ -131,8 +127,8 @@ html[data-theme="dark"] .ih-root .item:hover{box-shadow:0 4px 14px rgba(0,0,0,.5
 .ih-root .tl-txt{font-size:.76rem;font-weight:600;line-height:1.55;color:var(--ink);margin-top:1px;word-break:break-word}
 .ih-root .tl-item.now .tl-txt{font-weight:700}
 .ih-root .sheet-foot{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
-.ih-root .item .item-title,.ih-root .item .item-title > :not(.kind-ico),.ih-root .item .item-body,.ih-root .item .item-url,.ih-root .item .badge,.ih-root .item .time,.ih-root .item .parcel-title,.ih-root .item .parcel-no,.ih-root .item .parcel-kv,.ih-root .item .parcel-addr,.ih-root .item .parcel-kv .k,.ih-root .item .parcel-kv .v,.ih-root .item .parcel-kv .carrier,.ih-root .item .parcel-addr .k,.ih-root .item .parcel-addr .v{font-family:var(--font); font-size:.78rem; font-weight:600; letter-spacing:0; color:var(--ink); font-variant-numeric:tabular-nums;}
-.ih-root .item .kind-ico,.ih-root .item .plat-ico{font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.ih-root .item .item-title,.ih-root .item .item-title > :not(.kind-ico),.ih-root .item .item-body,.ih-root .item .item-url,.ih-root .item .badge,.ih-root .item .time,.ih-root .item .parcel-title,.ih-root .item .parcel-no,.ih-root .item .parcel-kv,.ih-root .item .parcel-addr,.ih-root .item .parcel-kv .k,.ih-root .item .parcel-kv .v,.ih-root .item .parcel-kv .carrier,.ih-root .item .parcel-addr .k,.ih-root .item .parcel-addr .v{font-family:var(--ink-font-interface); font-size:.78rem; font-weight:600; letter-spacing:0; color:var(--ink); font-variant-numeric:tabular-nums;}
+.ih-root .item .kind-ico,.ih-root .item .plat-ico{font-family:var(--ink-font-interface);font-size:11px;font-weight:700;letter-spacing:0;color:var(--ink)}
 .ih-root .item .parcel-kv .v,.ih-root .item .parcel-addr .v,.ih-root .item .item-title,.ih-root .item .parcel-title{color:var(--ink)}
 .ih-root .item .item-url .go{background:var(--surface-3);border-color:transparent;color:var(--ink);font-size:.78rem;font-weight:600}
 .ih-root .item .badge{background:var(--surface-3);border-color:transparent}
@@ -202,7 +198,7 @@ body.positioning .ih-root .fab:active{cursor:grabbing}
 .ih-root .f.is-locked:focus{border-color:var(--edge);box-shadow:none}
 .ih-root textarea.f.auto{resize:none;min-height:35px;height:35px;line-height:1.5;overflow:hidden;padding:8px 12px}
 .ih-root .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.ih-root .acct-hint{font-size:.68rem;color:var(--ink3);margin-top:5px;font-family:var(--font)}
+.ih-root .acct-hint{font-size:.68rem;color:var(--ink3);margin-top:5px;font-family:var(--ink-font-interface)}
 .ih-root .acct-hint:empty{display:none}
 .ih-root .acct-hint b{color:var(--accent);font-weight:700}
 .ih-root .chips-pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -335,3 +331,4 @@ html[data-theme="dark"] .ih-root .crop-box{background:rgba(91,104,214,.25)}
 
 /* Toast 与底部实体导航栏协同：使用 Inkline 反色胶囊 */
 .ih-toast{bottom:calc(var(--lth-nav-h, 65px) + 16px + var(--lth-safe-bottom, env(safe-area-inset-bottom, 0px)));background:var(--ink-inverse-surface);color:var(--ink-inverse-ink);border-radius:var(--ink-r-sm);font-size:var(--ink-fs-caption);font-weight:700;padding:10px 16px;box-shadow:none;z-index:70}
+

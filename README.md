@@ -8,7 +8,7 @@
 - 远程浏览对方共享目录、排队下载、断点续传、取消 / 重试
 - 随机网址访问、本机会话令牌、配对码错误限速
 - **新增**：已配对设备之间互发文字与图片，未读提醒、图片预览 / 保存、粘图发送、失败重试
-- **新增（合并自「信息管理」模块）**：信息收藏（文本 / 链接 / 图片拆分、截图 OCR 识别快递单号与代金券、物流查询）、归档、以及一体化设置页（外观、字体、筛选项、类型 / 平台 / 账号选项、数据导入导出、坚果云 WebDAV 备份）
+- **新增（合并自「信息管理」模块）**：信息收藏（文本 / 链接 / 图片拆分、截图 OCR 识别快递单号与代金券、物流查询）、归档、以及一体化设置页（外观、信息页筛选项、类型 / 平台 / 账号选项、数据导入导出、坚果云 WebDAV 备份）；字体统一采用 Inkline 2.1.0 系统字族方案（不打包字体文件、无字体切换器）
 
 服务端零第三方依赖，只需要 **Node.js 18+**，一条命令即可启动；页面同时适配桌面与手机浏览器。
 界面采用 Inkline 设计系统（`public/assets/tokens.css`），底部为 Inkline 实体导航栏（solid）共 5 项：设备 · 文件 · 转发 · 信息 · 设置——贴底通栏、顶部 1px 分隔线、无圆角无阴影，图标 22px 在上、标签 11px 在下，选中项以主色加粗并带 18×3 单下划线滑块。
@@ -36,7 +36,7 @@ start.bat               # Windows
 启动后终端会打印本机访问地址、局域网地址、随机网址、配对码和目录：
 
 ```
-  局域网传输 v2.0.1 已启动
+  局域网传输 v2.0.2 已启动
   设备名称：my-pc
   配对码：026411
   本机访问：http://127.0.0.1:47890/
@@ -73,7 +73,7 @@ start.bat               # Windows
 
 本仓库已内置完整安卓工程 `android/`（WebView 壳 + 内嵌 nodejs-mobile 本地服务，界面与上方网页版完全一致：Inkline 实体导航栏、「局域网传输」命名、黑底白色闪电图标）。
 
-- **直接安装**：从 GitHub [Releases](../../releases) 下载 `lan-transfer-2.0.1.apk`（标签「局域网传输-2.0.1.apk」）（包名 `com.lwj.lantransfer`，versionCode 21，仅 `arm64-v8a`，minSdk 24 / targetSdk 34）。发布包使用项目正式签名密钥（与私有 `keys` 仓库 `lan-transfer-hub/lth-release.keystore` 一致）签名，覆盖旧版 2.0.0 安装不会丢失数据。
+- **直接安装**：从 GitHub [Releases](../../releases) 下载 `lan-transfer-2.0.2.apk`（标签「局域网传输-2.0.2.apk」）（包名 `com.lwj.lantransfer`，versionCode 22，仅 `arm64-v8a`，minSdk 24 / targetSdk 34）。发布包使用项目正式签名密钥（与私有 `keys` 仓库 `lan-transfer-hub/lth-release.keystore` 一致）签名，覆盖旧版 2.0.x 安装不会丢失数据。
 - **端口避让**：安卓端默认尝试 HTTP 47890 端口；若被旧版 App 或其它进程占用，会自动顺延选择可用端口并把实际端口写入端口文件，WebView 校验为本服务页面后才加载，避免误连旧版悬浮导航栏页面。
 - **自行构建**（需 JDK 17、Android SDK build-tools 34.0.0 / platform android-34、NDK r25c、`nodejs-mobile-cordova@0.4.3` 的 `libnode.so`）：
 
@@ -84,7 +84,7 @@ start.bat               # Windows
   python android/build-apk.py
   ```
 
-  产物默认输出到 `release/局域网传输-2.0.1.apk`（该目录已被 `.gitignore` 忽略），脚本会自动校验 badging、签名证书指纹（`f407ffb3…`）以及内嵌 Web 文件与仓库源码逐字节一致。
+  产物默认输出到 `release/局域网传输-2.0.2.apk`（该目录已被 `.gitignore` 忽略），脚本会生成 `nodejs-project-manifest.txt` 精确文件清单供安卓端逐文件释放（避免 `AssetManager.list()` 把 `.js` 文件误判为目录），并自动校验 badging、签名证书指纹（`f407ffb3…`）以及全部内嵌文件与清单、仓库源码逐字节一致。
 - **已知限制**：内嵌运行时为 Node 12.19（入口 `android/nodejs/main.js` 已补齐 `crypto.randomInt`）；`libnode.so` 为 4KB 页对齐，Android 15 16KB 页机型可能不兼容。
 
 ### 在手机上运行
@@ -117,7 +117,7 @@ start.bat               # Windows
 - **截图识别（OCR）**：上传或粘贴截图，自动提取快递公司、单号、收货人、地址，或代金券面额 / 有效期 / 适用渠道；引擎（tesseract.js）与中文语言包按需从 CDN 加载，首次约 1.7MB，失败可手动粘贴识别文字。
 - **物流查询**：点击快递卡片上的单号胶囊查看轨迹（需在 App 内，通过原生桥接请求）。
 - **归档**：信息页顶部可切换到归档；归档内容可恢复或彻底删除。
-- **设置页**：外观（日间 / 夜间 / 跟随系统 / 日落日出）、字体（系统 / 内置 / 墨账）、信息页筛选项开关、类型 / 平台 / 账号选项管理、数据导入导出与清空、坚果云 WebDAV 备份（测试 / 上传 / 恢复；上传时自动创建云端不存在的目录）。
+- **设置页**：外观（日间 / 夜间 / 跟随系统 / 日落日出；字体统一 Inkline 系统字族栈 `Helvetica Neue / Roboto / PingFang SC / Noto Sans CJK SC`）、信息页筛选项开关、类型 / 平台 / 账号选项管理、数据导入导出与清空、坚果云 WebDAV 备份（测试 / 上传 / 恢复；上传时自动创建云端不存在的目录）。
 
 > 信息数据保存在浏览器 / WebView 的 `localStorage`（键 `info-hub-v1`），与传输记录相互独立；换设备请用设置页「导出 / 导入」或坚果云备份迁移。
 
