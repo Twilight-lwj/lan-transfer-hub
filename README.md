@@ -73,7 +73,7 @@ start.bat               # Windows
 
 本仓库已内置完整安卓工程 `android/`（WebView 壳 + 内嵌 nodejs-mobile 本地服务，界面与上方网页版完全一致：Inkline 实体导航栏、「局域网传输」命名、黑底白色闪电图标）。
 
-- **直接安装**：从 GitHub [Releases](../../releases) 下载 `局域网传输-2.0.1.apk`（包名 `com.lwj.lantransfer`，versionCode 21，仅 `arm64-v8a`，minSdk 24 / targetSdk 34）。发布包使用项目正式签名密钥（与私有 `keys` 仓库 `lan-transfer-hub/lth-release.keystore` 一致）签名，覆盖旧版 2.0.0 安装不会丢失数据。
+- **直接安装**：从 GitHub [Releases](../../releases) 下载 `lan-transfer-2.0.1.apk`（标签「局域网传输-2.0.1.apk」）（包名 `com.lwj.lantransfer`，versionCode 21，仅 `arm64-v8a`，minSdk 24 / targetSdk 34）。发布包使用项目正式签名密钥（与私有 `keys` 仓库 `lan-transfer-hub/lth-release.keystore` 一致）签名，覆盖旧版 2.0.0 安装不会丢失数据。
 - **端口避让**：安卓端默认尝试 HTTP 47890 端口；若被旧版 App 或其它进程占用，会自动顺延选择可用端口并把实际端口写入端口文件，WebView 校验为本服务页面后才加载，避免误连旧版悬浮导航栏页面。
 - **自行构建**（需 JDK 17、Android SDK build-tools 34.0.0 / platform android-34、NDK r25c、`nodejs-mobile-cordova@0.4.3` 的 `libnode.so`）：
 
